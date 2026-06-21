@@ -244,6 +244,7 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
             continue
         fi
     fi
+    mri_convert $fs_subject_path/mri/aparc+aseg.mgz aparc+aseg.nii.gz
     
     if [ ! -f "AD.mif" ]; then
         # Computing fractional anisotropy of full 10M track file
@@ -251,15 +252,13 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
         tensor2metric tensor.mif -fa FA.mif -force -nthreads $cores
         tensor2metric tensor.mif -ad AD.mif -force -nthreads $cores
     fi
-    
+            
     cd $basedir
     continue
 # Skip the rest of the script. Tracks will be generated in AC-PC aligned space    
 
 # Register freesurfer segmentation to dwi mean_b0
     if ! [ -f "aparc+aseg_coreg.nii.gz" ]; then
-        mri_convert $fs_subject_path/mri/aparc+aseg.mgz aparc+aseg.nii.gz
-        
         mri_synthmorph register -m rigid -t FS2dwi.lta -T FS2dwi.inv.lta T1_FS.nii.gz mean_b0_preprocessed.nii.gz -g -j $cores
         lta_convert --inlta FS2dwi.lta --outitk FS2dwi.itk.txt
         transformconvert FS2dwi.itk.txt itk_import FS2dwi.matrix.txt

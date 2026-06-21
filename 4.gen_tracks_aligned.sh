@@ -44,6 +44,12 @@ for num in "${sub_nums[@]}"; do
         mrtransform 5tt_hsvs.mif -linear FS2aligned.matrix.txt 5tt_hsvs_aligned.mif -force
     fi
 
+    labelconvert aparc+aseg.nii.gz \
+        $FREESURFER_HOME/FreeSurferColorLUT.txt \
+        $(dirname $(which mrview))/../share/mrtrix3/labelconvert/fs_default.txt \
+        fs_parcels.nii.gz -force                 
+    mrtransform fs_parcels.nii.gz -linear FS2aligned.matrix.txt fs_parcels_aligned.nii.gz -force
+
     # Tracks generation
     if [[ ! -f "tracks_${num_tracks}_aligned.tck" ]]; then
         5tt2gmwmi 5tt_hsvs_aligned.mif gmwmSeed_aligned.mif -force
