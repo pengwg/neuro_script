@@ -3,12 +3,12 @@ close all
 
 cores = 12;
 
-data_path = "/mnt/evo/FUS-NV";
-subject = "sub-019-NAV";
-session = "ses-00";
+data_path = "/mnt/evo/FUS-RCT";
+subject = "sub-025-RCT";
+session = "ses-100";
 
-target_AC = [9.2, 2.5, 0;
-            -9.5, 3.0, -0.5];
+target_AC = [9.2, 3.5, -1.5;
+            -9.5, 3.2, -1.5];
 
 session_path = fullfile(data_path, subject, session);
 mrtrix_path = fullfile(session_path, "dwi", "mrtrix3");
@@ -41,7 +41,7 @@ niftiwrite(parcels_vol, fullfile(targeting_path, "include_spec_aligned"), parcel
 
 %% Create streamlines from targets
 r = 2.5;
-step = -0.2 : 0.2 : 0.2;
+step = -0.5 : 0.5 : 0.5;
 
 [X, Y, Z] = meshgrid(step, step, step);
 targets_AC = repmat(target_AC, length(X(:)), 1);
@@ -56,9 +56,9 @@ for k = 1 : size(targets_AC, 1)
     S = targets_AC(k, 3);
 
     if R < 0
-        track_file = sprintf('Left_r%2.1f_a%2.1f_s%2.1f_r%2.1f.tck', R, A, S, r);
+        track_file = sprintf('Left_R%2.1f_A%2.1f_S%2.1f_r%2.1f.tck', R, A, S, r);
     else
-        track_file = sprintf('Right_r%2.1f_a%2.1f_s%2.1f_r%2.1f.tck', R, A, S, r);
+        track_file = sprintf('Right_R%2.1f_A%2.1f_S%2.1f_r%2.1f.tck', R, A, S, r);
     end
     disp(['Compute ', track_file, ' ...'])
 
@@ -75,11 +75,11 @@ end
 %%
 function LOI = labels_of_interest()
 
-brainRegions={'caudalanteriorcingulate', 'rostralanteriorcingulate',  'posteriorcingulate' ,  'lateralorbitofrontal', ...
-     'medialorbitofrontal' , 'caudalmiddlefrontal'  ,  'rostralmiddlefrontal' ,'frontalpole' , 'insula' , 'Thalamus', 'Caudate', 'Putamen', 'Pallidum', 'Amygdala'}; %, 'Accumbens'};
-% brainRegions={'insula'};
+% brainRegions={'caudalanteriorcingulate', 'rostralanteriorcingulate',  'posteriorcingulate' ,  'lateralorbitofrontal', ...
+     % 'medialorbitofrontal' , 'caudalmiddlefrontal'  ,  'rostralmiddlefrontal' ,'frontalpole' , 'insula' , 'Thalamus', 'Caudate', 'Putamen', 'Pallidum', 'Amygdala'}; %, 'Accumbens'};
+brainRegions={'medialorbitofrontal'};
 
-[labels, names, ~] = xlsread('util/FS_default_labels.xlsx');
+[labels, names, ~] = xlsread('FS_default_labels.xlsx');
 
 matching = false(size(labels));
 
