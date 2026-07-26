@@ -1,0 +1,128 @@
+1,R_Acmb,Right Accumbens Area
+2,L_Acmb,Left Accumbens Area
+3,R_Vpi,Right Ventral Pallidum
+4,L_Vpi,Left Ventral Pallidum
+5,R_Amyg,Right Amygdala
+6,L_Amyg,Left Amygdala
+7,R_Hipp,Right Hippocampus
+8,L_Hipp,Left Hippocampus
+9,R_GRe,Right GRe gyrus rectus
+10,L_GRe,Left GRe gyrus rectus
+11,R_MOrG,Right MOrG medial orbital gyrus
+12,L_MOrG,Left MOrG medial orbital gyrus
+13,R_AOrG,Right AOrG anterior orbital gyrus
+14,L_AOrG,Left AOrG anterior orbital gyrus
+15,R_LOrG,Right LOrG lateral orbital gyrus
+16,L_LOrG,Left LOrG lateral orbital gyrus
+17,R_MFC,Right MFC medial frontal cortex
+18,L_MFC,Left MFC medial frontal cortex
+19,R_ACgG,Right ACgG anterior cingulate gyrus
+20,L_ACgG,Left ACgG anterior cingulate gyrus
+21,R_AIns,Right AIns anterior insula
+22,L_AIns,Left AIns anterior insula
+23,R_Thal,Right Thalamus Proper
+24,L_Thal,Left Thalamus Proper
+25,R_Caud,Right Caudate
+26,L_Caud,Left Caudate
+27,R_Putam,Right Putamen
+28,L_Putam,Left Putamen
+29,R_Pall,Right Pallidum
+30,L_Pall,Left Pallidum
+31,R_MFG,Right MFG middle frontal gyrus
+32,L_MFG,Left MFG middle frontal gyrus
+33,R_MSFG,Right MSFG superior frontal gyrus medial segment
+34,L_MSFG,Left MSFG superior frontal gyrus medial segment
+35,R_SFG,Right SFG superior frontal gyrus
+36,L_SFG,Left SFG superior frontal gyrus
+37,R_PCgG,Right PCgG posterior cingulate gyrus
+38,L_PCgG,Left PCgG posterior cingulate gyrus
+39,R_PIns,Right PIns posterior insula
+40,L_PIns,Left PIns posterior insula
+41,R_PCu,Right PCu precuneus
+42,L_PCu,Left PCu precuneus
+43,R_MTG,Right MTG middle temporal gyrus
+44,L_MTG,Left MTG middle temporal gyrus
+45,R_SNVTAaal,Right Substantia nigra and ventral tegmental area
+46,L_SNVTAaal,Left Substantia nigra and ventral tegmental area
+47,BrainStem,BrainStem
+48,R_CblmExt,Right Cerebellum Exterior
+49,L_CblmExt,Left Cerebellum Exterior
+50,R_CblmWM,Right Cerebellum White Matter
+51,L_CblmWM,Left Cerebellum White Matter
+52,R_VDC,Right Ventral DC
+53,L_VDC,Left Ventral DC
+54,Verm1,Cerebellar Vermal Lobules I-V
+55,Verm2,Cerebellar Vermal Lobules VI-VII
+56,Verm3,Cerebellar Vermal Lobules VIII-X
+57,L_BasFore,Left Basal Forebrain
+58,R_BasFore,Right Basal Forebrain
+59,R_AnG,Right AnG angular gyrus
+60,L_AnG,Left AnG angular gyrus
+61,R_Calc,Right Calc calcarine cortex
+62,L_Calc,Left Calc calcarine cortex
+63,R_CO,Right CO central operculum
+64,L_CO,Left CO central operculum
+65,R_Cun,Right Cun cuneus
+66,L_Cun,Left Cun cuneus
+67,R_Ent,Right Ent entorhinal area
+68,L_Ent,Left Ent entorhinal area
+69,R_FO,Right FO frontal operculum
+70,L_FO,Left FO frontal operculum
+71,R_FRP,Right FRP frontal pole
+72,L_FRP,Left FRP frontal pole
+73,R_FuG,Right FuG fusiform gyrus
+74,L_FuG,Left FuG fusiform gyrus
+75,R_IOG,Right IOG inferior occipital gyrus
+76,L_IOG,Left IOG inferior occipital gyrus
+77,R_ITG,Right ITG inferior temporal gyrus
+78,L_ITG,Left ITG inferior temporal gyrus
+79,R_LiG,Right LiG lingual gyrus
+80,L_LiG,Left LiG lingual gyrus
+81,R_MCgG,Right MCgG middle cingulate gyrus
+82,L_MCgG,Left MCgG middle cingulate gyrus
+83,R_MOG,Right MOG middle occipital gyrus
+84,L_MOG,Left MOG middle occipital gyrus
+85,R_MPoG,Right MPoG postcentral gyrus medial segment
+86,L_MPoG,Left MPoG postcentral gyrus medial segment
+87,R_MPrG,Right MPrG precentral gyrus medial segment
+88,L_MPrG,Left MPrG precentral gyrus medial segment
+89,R_OCP,Right OCP occipital pole
+90,L_OCP,Left OCP occipital pole
+91,R_OFuG,Right OFuG occipital fusiform gyrus
+92,L_OFuG,Left OFuG occipital fusiform gyrus
+93,R_OpIFG,Right OpIFG opercular part of the inferior frontal gyrus
+94,L_OpIFG,Left OpIFG opercular part of the inferior frontal gyrus
+95,R_OrIFG,Right OrIFG orbital part of the inferior frontal gyrus
+96,L_OrIFG,Left OrIFG orbital part of the inferior frontal gyrus
+97,R_PHG,Right PHG parahippocampal gyrus
+98,L_PHG,Left PHG parahippocampal gyrus
+99,R_PO,Right PO parietal operculum
+100,L_PO,Left PO parietal operculum
+101,R_PoG,Right PoG postcentral gyrus
+102,L_PoG,Left PoG postcentral gyrus
+103,R_POrG,Right POrG posterior orbital gyrus
+104,L_POrG,Left POrG posterior orbital gyrus
+105,R_PP,Right PP planum polare
+106,L_PP,Left PP planum polare
+107,R_PrG,Right PrG precentral gyrus
+108,L_PrG,Left PrG precentral gyrus
+109,R_PT,Right PT planum temporale
+110,L_PT,Left PT planum temporale
+111,R_SCA,Right SCA subcallosal area
+112,L_SCA,Left SCA subcallosal area
+113,R_SMC,Right SMC supplementary motor cortex
+114,L_SMC,Left SMC supplementary motor cortex
+115,R_SMG,Right SMG supramarginal gyrus
+116,L_SMG,Left SMG supramarginal gyrus
+117,R_SOG,Right SOG superior occipital gyrus
+118,L_SOG,Left SOG superior occipital gyrus
+119,R_SPL,Right SPL superior parietal lobule
+120,L_SPL,Left SPL superior parietal lobule
+121,R_STG,Right STG superior temporal gyrus
+122,L_STG,Left STG superior temporal gyrus
+123,R_TMP,Right TMP temporal pole
+124,L_TMP,Left TMP temporal pole
+125,R_TrIFG,Right TrIFG triangular part of the inferior frontal gyrus
+126,L_TrIFG,Left TrIFG triangular part of the inferior frontal gyrus
+127,R_TTG,Right TTG transverse temporal gyrus
+128,L_TTG,Left TTG transverse temporal gyrus
