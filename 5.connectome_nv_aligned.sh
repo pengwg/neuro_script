@@ -42,23 +42,34 @@ for num in "${sub_nums[@]}"; do
                        -out_assignment $out_path/nv2nmorphrois_connectome_assignments_scale.csv \
                        -symmetric -zero_diagonal -force
     fi
-    continue
+    
     num=({2..15})
     for n in "${num[@]}"; do
         include_spec="$out_path/include_nmorph$n.nii.gz"
-        tracks_file="$out_path/nvmask2rois$n.tck"
-        weight_file="$out_path/nvmask2rois${n}_weights.txt"
-    
-        tckedit_cmd="tckedit $dwi_path/mrtrix3/tracks_10M_aligned.tck $tracks_file \
-            -include $mask_file \
+        tracks_file="$out_path/through_nvmask2rois$n.tck"
+        weights_file="$out_path/through_nvmask2rois${n}_weights.txt"
+        
+        weights_tmp="$out_path/weights_tmp.txt"
+        tracks_tmp="$out_path/tracks_tmp.tck"
+        
+        tckedit_cmd="tckedit $dwi_path/mrtrix3/tracks_10M_aligned.tck $tracks_tmp \
             -include $include_spec \
             -ends_only
             -tck_weights_in $dwi_path/mrtrix3/sift2_10M_aligned.txt \
-            -tck_weights_out $weight_file \
+            -tck_weights_out $weights_tmp \
             -nthreads $threads -force"
         
         echo $tckedit_cmd
-        $tckedit_cmd      
+        $tckedit_cmd
+        
+        tckedit_cmd="tckedit $tracks_tmp $tracks_file \
+            -include $mask_file \
+            -tck_weights_in $weights_tmp \
+            -tck_weights_out $weights_file \
+            -nthreads $threads -force"
+        
+        echo $tckedit_cmd
+        $tckedit_cmd    
     done
     
     # tckmap $tracks_file $out_path/TDI_nvmask2rois_sift2.nii.gz -template $mask_file -tck_weights_in $weight_file -force -nthreads $threads
