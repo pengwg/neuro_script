@@ -10,17 +10,23 @@ rerun=0
 
 sub_nums=(004 006 008 010 011 016 017 018 019 020 021)
 
-for num in "${sub_nums[@]}"; do
-    sub_name=sub-OUDNV0$num
+YELLOW='\033[0;33m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+BOLD='\033[1m'
 
-    dwi_path=$(find $data_path/${sub_name} -type d -name dwi | head -n 1)
-    T1_aligned=$(find ${dwi_path}/../anat -name "*-acpc.nii*")
+for num in "${sub_nums[@]}"; do
+for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do  
+
+    sub_name=sub-OUDNV0$num
+    T1_aligned=$(find $data_path/sub-OUDNV0$num -name "*-acpc.nii*")
     
     if [[ ! -f "${dwi_path}/mrtrix3/mean_b0_preprocessed.nii.gz" ]]; then
         echo "${sub_name} run BATMAN first!"
         exit
     fi   
 
+    printf "\n${YELLOW}Entering ${dwi_path} ...$NC\n"
     cd ${dwi_path}/mrtrix3
 
     if [[ ! -f "T1_aligned_brain.nii.gz" ]]; then
@@ -67,4 +73,5 @@ for num in "${sub_nums[@]}"; do
     if [[ ! -f "sift2_${num_tracks}_aligned.txt" ]]; then
         tcksift2 -act 5tt_hsvs_aligned.mif tracks_${num_tracks}_aligned.tck wmfod_norm_aligned.mif sift2_${num_tracks}_aligned.txt -nthreads $threads
     fi
+done
 done

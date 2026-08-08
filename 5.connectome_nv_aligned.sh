@@ -6,18 +6,21 @@ threads=12
 rerun=0
 
 sub_nums=(004 006 008 010 011 016 017 018 019 020 021)
-# sub_nums=(004)
+
+YELLOW='\033[0;33m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+BOLD='\033[1m'
 
 for num in "${sub_nums[@]}"; do
-    sub_name=sub-OUDNV0$num
-
-    dwi_path=$(find $data_path/${sub_name} -type d -name dwi | head -n 1)   
+for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do  
     anat_path=${dwi_path}/../anat
     out_path=${dwi_path}/../tckmap_aligned
 
+    printf "\n${YELLOW}Entering ${dwi_path} ...$NC\n"
     mkdir -p $out_path
     
-    mask_file=$(find $anat_path -type f -name "*NaviFUS.nii.gz" | head -n 1)   
+    mask_file=$(find $data_path/sub-OUDNV0$num -type f -name "*NaviFUS.nii.gz")   
     parcels_file="$out_path/parcels_nmorph.nii.gz"
     
     if [[ ! -f "$parcels_file" ]] || (( rerun )); then
@@ -73,4 +76,5 @@ for num in "${sub_nums[@]}"; do
     done
     
     # tckmap $tracks_file $out_path/TDI_nvmask2rois_sift2.nii.gz -template $mask_file -tck_weights_in $weight_file -force -nthreads $threads
+done
 done
