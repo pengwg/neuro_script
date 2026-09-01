@@ -29,7 +29,7 @@
 cores=12
 
 # Absolute or relative path of the data folder to where the script located
-data_path=/mnt/evo/FUS-NV
+data_path=/mnt/evo/FUS-RCT
 
 num_tracks=10M
 
@@ -50,10 +50,17 @@ GREEN='\033[0;32m'
 NC='\033[0m'
 BOLD='\033[1m'
 
-sub_nums=(004 006 008 010 011 016 017 018 019 020 021)
+sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025)
+ses_nums=(ses-1-00 ses-1-01 ses-1-07)
 
 for num in "${sub_nums[@]}"; do
-for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do  
+for ses in "${ses_nums[@]}"; do
+    sub_name="sub-OUDRC0$num"
+    dwi_path=$data_path/$sub_name/$ses/dwi
+    
+    if [[ ! -d $dwi_path ]]; then
+        continue
+    fi
     
     printf "\n${YELLOW}Entering ${dwi_path} ...$NC\n"
     cd ${dwi_path}
@@ -70,10 +77,7 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
     sub_dwi=$(echo "$sub_dwi_nii" | sed 's/\.nii.*$//')
     
 # The following use the session path to construct subject name, e.g. /FUS/sub-212/ses-1/dwi -> sub-212_ses-1    
-    IFS='/' read -ra parts <<< ${dwi_path}
-    N=${#parts[@]}
-    sub_ses_name="${parts[N-3]}_${parts[N-2]}"
-    sub_name="${parts[N-3]}"
+    sub_ses_name="${sub_name}_$ses"
     
     if ! [ -f "mrtrix3/$sub_ses_name.mif" ]; then
         mrconvert $sub_dwi_nii mrtrix3/$sub_ses_name.mif -fslgrad $sub_dwi.bvec $sub_dwi.bval    
