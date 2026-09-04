@@ -8,7 +8,7 @@ num_tracks=10M
 threads=12
 rerun=0
 
-sub_nums=(004 006 008 010 011 016 017 018 019 020 021)
+sub_nums=(004 006 008 010 011 016 017 018 019 020 021 025)
 
 YELLOW='\033[0;33m'
 GREEN='\033[0;32m'
@@ -40,8 +40,10 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
         transformconvert dwi2aligned.itk.txt itk_import dwi2aligned.matrix.txt -force
         mrtransform wmfod_norm.mif -linear dwi2aligned.matrix.txt wmfod_norm_aligned.mif -reorient_fod yes -force
         mrtransform mean_b0_preprocessed.mif -linear dwi2aligned.matrix.txt mean_b0_preprocessed_aligned.mif -force
+        mrtransform FA.mif -linear dwi2aligned.matrix.txt FA_aligned.mif -force
+        mrtransform AD.mif -linear dwi2aligned.matrix.txt AD_aligned.mif -force
     fi
-
+    
     # Register freesurfer volume to AC-PC aligned
     if [[ ! -f "5tt_hsvs_aligned.mif" ]]; then       
         mri_synthmorph register -m rigid -t FS2aligned.lta -T FS2aligned.inv.lta T1_FS.nii.gz T1_aligned_brain.nii.gz -g -j $threads

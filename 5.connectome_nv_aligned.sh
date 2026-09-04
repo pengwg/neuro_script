@@ -5,7 +5,7 @@ data_path=/mnt/evo/FUS-NV
 threads=12
 rerun=0
 
-sub_nums=(006 008 010 011 016 017 018 019 020 021)
+sub_nums=(004 006 008 010 011 016 017 018 019 020 021)
 
 YELLOW='\033[0;33m'
 GREEN='\033[0;32m'
@@ -13,21 +13,21 @@ NC='\033[0m'
 BOLD='\033[1m'
 
 for num in "${sub_nums[@]}"; do
+
+mask_file=$(find $data_path/sub-OUDNV0$num -type f -name "*NaviFUS.nii.gz")
+parcels_path=$(dirname $mask_file)
+parcels_file="$parcels_path/parcels_nmorph.nii.gz"
+mask_L="$parcels_path/mask_L.nii.gz"
+mask_R="$parcels_path/mask_R.nii.gz"
+
+if [[ ! -f "$mask_L" ]] || (( rerun )); then
+    label_file=$(find $parcels_path -type f -name "*acpc_nmorph4.nii.gz" | head -n 1)
+    echo "Calling matlab parcels gen script..."
+    matlab -batch "gen_parcels_nmorph('$mask_file', '$label_file', '$parcels_path')"
+fi
+    
 for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do  
     printf "\n${YELLOW}Entering ${dwi_path} ...$NC\n"
-
-    mask_file=$(find $data_path/sub-OUDNV0$num -type f -name "*NaviFUS.nii.gz")
-    parcles_path=$(dirname $mask_file)
-    parcels_file="$parcles_path/parcels_nmorph.nii.gz"
-    mask_L="$parcles_path/mask_L.nii.gz"
-    mask_R="$parcles_path/mask_R.nii.gz"
-
-    if [[ ! -f "$mask_L" ]] || (( rerun )); then
-        label_file=$(find $parcles_path -type f -name "*acpc_nmorph4.nii.gz" | head -n 1)
-        echo "Calling matlab parcels gen script..."
-        matlab -batch "gen_parcels_nmorph('$mask_file', '$label_file', '$parcles_path')"
-    fi
-
     out_path=${dwi_path}/../parcel_tracks_aligned
     mkdir -p $out_path    
     
@@ -53,7 +53,7 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
         
     N=({2..15})
     for n in "${N[@]}"; do
-        include_spec="$parcles_path/include_nmorph${n}L.nii.gz"
+        include_spec="$parcels_path/include_nmorph${n}L.nii.gz"
         tracks_file="$out_path/through_nvmask2rois${n}LL.tck"
         weights_file="$out_path/through_nvmask2rois${n}LL_weights.txt"
         
@@ -77,10 +77,13 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
             # echo $tckedit_cmd
             $tckedit_cmd
         fi
+        tracks_file_BL="$parcels_path/../parcel_tracks_aligned/through_nvmask2rois${n}LL.tck"
+        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/FA_aligned.mif $out_path/FA_nvmask2rois${n}LL.txt -stat_tck mean -nthreads $threads -force
+        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/AD_aligned.mif $out_path/AD_nvmask2rois${n}LL.txt -stat_tck mean -nthreads $threads -force
     done
     
     for n in "${N[@]}"; do
-        include_spec="$parcles_path/include_nmorph${n}R.nii.gz"
+        include_spec="$parcels_path/include_nmorph${n}R.nii.gz"
         tracks_file="$out_path/through_nvmask2rois${n}RR.tck"
         weights_file="$out_path/through_nvmask2rois${n}RR_weights.txt"
         
@@ -104,9 +107,11 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
             # echo $tckedit_cmd
             $tckedit_cmd
         fi
+        tracks_file_BL="$parcels_path/../parcel_tracks_aligned/through_nvmask2rois${n}RR.tck"
+        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/FA_aligned.mif $out_path/FA_nvmask2rois${n}RR.txt -stat_tck mean -nthreads $threads -force
+        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/AD_aligned.mif $out_path/AD_nvmask2rois${n}RR.txt -stat_tck mean -nthreads $threads -force
     done
-    
-    
+
     # tckmap $tracks_file $out_path/TDI_nvmask2rois_sift2.nii.gz -template $mask_file -tck_weights_in $weight_file -force -nthreads $threads
 done
 done
