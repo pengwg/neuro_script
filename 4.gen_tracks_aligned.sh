@@ -1,6 +1,6 @@
 #!/bin/bash
 
-data_path=/mnt/evo/FUS-NV
+data_path=/mnt/evo/FUS-RCT
 SUBJECTS_DIR=/mnt/evo/FS
 
 num_tracks=10M
@@ -8,19 +8,24 @@ num_tracks=10M
 threads=12
 rerun=0
 
-sub_nums=(004 006 008 010 011 016 017 018 019 020 021 025)
+sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025)
+ses_nums=(ses-1-00 ses-1-01 ses-1-07)
+
+treat_data_path=$data_path/exablate-output
 
 YELLOW='\033[0;33m'
 GREEN='\033[0;32m'
 NC='\033[0m'
 BOLD='\033[1m'
 
-for num in "${sub_nums[@]}"; do
-for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do  
+cd $(dirname %0)
+basedir=$(pwd)
 
-    sub_name=sub-OUDNV0$num
-    T1_aligned=$(find $data_path/sub-OUDNV0$num -name "*-acpc.nii*")
-    
+for num in "${sub_nums[@]}"; do
+for ses in "${ses_nums[@]}"; do
+    sub_name=sub-OUDRC0$num
+    dwi_path=$data_path/$sub_name/$ses/dwi
+
     if [[ ! -f "${dwi_path}/mrtrix3/mean_b0_preprocessed.nii.gz" ]]; then
         echo "${sub_name} run BATMAN first!"
         exit
@@ -29,6 +34,12 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
     printf "\n${YELLOW}Entering ${dwi_path} ...$NC\n"
     cd ${dwi_path}/mrtrix3
 
+    T1_aligned=$(find $treat_data_path/sub-RCT-$num -name "*-acpc-T1w.nii")
+    if [[ ! -f "$T1_aligned" ]]; then
+        echo "${sub_name} has no ACPC aligned volume!"
+        exit
+    fi
+    
     if [[ ! -f "T1_aligned_brain.nii.gz" ]]; then
         mri_synthstrip -i $T1_aligned -o T1_aligned_brain.nii.gz -t $threads
     fi
@@ -52,12 +63,6 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
         mrtransform 5tt_hsvs.mif -linear FS2aligned.matrix.txt 5tt_hsvs_aligned.mif -force
     fi
 
-    labelconvert aparc+aseg.nii.gz \
-        $FREESURFER_HOME/FreeSurferColorLUT.txt \
-        $(dirname $(which mrview))/../share/mrtrix3/labelconvert/fs_default.txt \
-        fs_parcels.nii.gz -force                 
-    mrtransform fs_parcels.nii.gz -linear FS2aligned.matrix.txt fs_parcels_aligned.nii.gz -force
-
     # Tracks generation
     if [[ ! -f "tracks_${num_tracks}_aligned.tck" ]]; then
         5tt2gmwmi 5tt_hsvs_aligned.mif gmwmSeed_aligned.mif -force
@@ -75,5 +80,6 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
     if [[ ! -f "sift2_${num_tracks}_aligned.txt" ]]; then
         tcksift2 -act 5tt_hsvs_aligned.mif tracks_${num_tracks}_aligned.tck wmfod_norm_aligned.mif sift2_${num_tracks}_aligned.txt -nthreads $threads
     fi
+    cd $basedir
 done
 done
