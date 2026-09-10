@@ -24,7 +24,7 @@ end
 function [LOIsL, LOIsR] = labels_of_interest()
  
 brainRegionsL = {"Left MFC"}; % PFC
-                % ["Left MOrG", "Left GRe"]; % Medial OFC
+                % { ["Left MOrG", "Left GRe"] }; % Medial OFC
                 % ["Left LOrG", "Left AOrG"]; % Lateral OFC
                 % "Left ACgG"; % ACC
                 % "Left Amygdala"; "Left Hippocampus"; 
@@ -34,7 +34,7 @@ brainRegionsL = {"Left MFC"}; % PFC
                 % "Left PIns"; "Left PCgG"};
 
 brainRegionsR = {"Right MFC"}; % PFC
-                % ["Right MOrG", "Right GRe"]; % Medial OFC
+                % { ["Right MOrG", "Right GRe"] }; % Medial OFC
                 % ["Right LOrG", "Right AOrG"]; % Lateral OFC
                 % "Right ACgG"; % ACC
                 % "Right Amygdala"; "Right Hippocampus"; 

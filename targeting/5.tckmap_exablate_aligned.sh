@@ -118,5 +118,23 @@ for ses in "${ses_nums[@]}"; do
 #    done
     tckmap $tracks_file $out_path/TDI_treatment_r${r}_sift2_R.nii.gz -template $T1_aligned -tck_weights_in $weights_file -force -nthreads $threads
     # tckmap $tracks_file $out_path/TDI_nvmask2rois_sift2.nii.gz -template $mask_file -tck_weights_in $weight_file -force -nthreads $threads
+    
+                tckedit_cmd="tckedit $mrtrix3_path/tracks_10M_aligned.tck $out_path/fs_pfcofc.tck \
+                -include $treat_path/include_spec_aligned_reduced.nii.gz \
+                -tck_weights_in $mrtrix3_path/sift2_10M_aligned.txt \
+                -tck_weights_out $out_path/fs_pfcofc.txt \
+                -nthreads $threads -force"
+                $tckedit_cmd
+                tckmap $out_path/fs_pfcofc.tck $out_path/TDI_fs_pfcofc.nii.gz -template $T1_aligned -tck_weights_in $out_path/fs_pfcofc.txt -force -nthreads $threads
+                
+                tckedit_cmd="tckedit $mrtrix3_path/tracks_10M_aligned.tck $out_path/fs_pfcofc_target.tck \
+                -include $treat_path/include_spec_aligned_reduced.nii.gz \
+                -include $x0,$y0,$z0,4
+                -tck_weights_in $mrtrix3_path/sift2_10M_aligned.txt \
+                -tck_weights_out $out_path/fs_pfcofc_target.txt \
+                -nthreads $threads -force"
+                $tckedit_cmd
+                tckmap $out_path/fs_pfcofc_target.tck $out_path/TDI_fs_pfcofc_target.nii.gz -template $T1_aligned -tck_weights_in $out_path/fs_pfcofc_target.txt -force -nthreads $threads
+                
 done
 done
