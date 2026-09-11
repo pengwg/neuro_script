@@ -9,7 +9,7 @@ threads=12
 rerun=0
 
 sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025)
-ses_nums=(ses-1-00 ses-1-01 ses-1-07)
+ses_nums=(ses-1-00 ses-1-01 ses-1-07 ses-1-30)
 
 treat_data_path=$data_path/exablate-output
 
@@ -25,20 +25,24 @@ for num in "${sub_nums[@]}"; do
 for ses in "${ses_nums[@]}"; do
     sub_name=sub-OUDRC0$num
     dwi_path=$data_path/$sub_name/$ses/dwi
-
+    
+    if [[ ! -d $dwi_path ]]; then
+        continue
+    fi
+    
     if [[ ! -f "${dwi_path}/mrtrix3/mean_b0_preprocessed.nii.gz" ]]; then
-        echo "${sub_name} run BATMAN first!"
+        echo "${dwi_path} run BATMAN first!"
         exit
     fi   
 
-    printf "\n${YELLOW}Entering ${dwi_path} ...$NC\n"
-    cd ${dwi_path}/mrtrix3
-
-    T1_aligned=$(find $treat_data_path/sub-RCT-$num -name "*-acpc-T1w.nii")
+    T1_aligned=$(find $treat_data_path/sub-RCT-$num -name "*-acpc-T1w.nii" | head -n 1)
     if [[ ! -f "$T1_aligned" ]]; then
         echo "${sub_name} has no ACPC aligned volume!"
-        exit
+        continue
     fi
+    
+    printf "\n${YELLOW}Entering ${dwi_path} ...$NC\n"
+    cd ${dwi_path}/mrtrix3
     
     if [[ ! -f "T1_aligned_brain.nii.gz" ]]; then
         mri_synthstrip -i $T1_aligned -o T1_aligned_brain.nii.gz -t $threads
@@ -51,10 +55,14 @@ for ses in "${ses_nums[@]}"; do
         transformconvert dwi2aligned.itk.txt itk_import dwi2aligned.matrix.txt -force
         mrtransform wmfod_norm.mif -linear dwi2aligned.matrix.txt wmfod_norm_aligned.mif -reorient_fod yes -force
         mrtransform mean_b0_preprocessed.mif -linear dwi2aligned.matrix.txt mean_b0_preprocessed_aligned.mif -force
-        mrtransform FA.mif -linear dwi2aligned.matrix.txt FA_aligned.mif -force
-        mrtransform AD.mif -linear dwi2aligned.matrix.txt AD_aligned.mif -force
     fi
     
+    if [[ ! -f "FA_aligned.nii.gz" ]]; then
+        mrtransform FA.mif -linear dwi2aligned.matrix.txt FA_aligned.nii.gz -force
+        mrtransform AD.mif -linear dwi2aligned.matrix.txt AD_aligned.nii.gz -force
+        mrtransform RD.mif -linear dwi2aligned.matrix.txt RD_aligned.nii.gz -force
+    fi
+        
     # Register freesurfer volume to AC-PC aligned
     if [[ ! -f "5tt_hsvs_aligned.mif" ]]; then       
         mri_synthmorph register -m rigid -t FS2aligned.lta -T FS2aligned.inv.lta T1_FS.nii.gz T1_aligned_brain.nii.gz -g -j $threads

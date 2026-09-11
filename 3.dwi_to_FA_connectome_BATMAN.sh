@@ -225,7 +225,17 @@ for ses in "${ses_nums[@]}"; do
     fi
     
     echo -e "${GREEN}${sessions_dir[$n]} DTI done.$NC"
-
+    
+    if [ ! -f "AD.mif" ]; then
+        # Computing fractional anisotropy of full 10M track file
+        dwi2tensor ${sub_ses_name}_den_unr_preproc_unbiased.mif tensor.mif -force -nthreads $cores
+        tensor2metric tensor.mif -fa FA.mif -force -nthreads $cores
+        tensor2metric tensor.mif -ad AD.mif -force -nthreads $cores
+    fi
+    
+    if [ ! -f "RD.mif" ]; then
+        tensor2metric tensor.mif -rd RD.mif -force -nthreads $cores
+    fi
 # ----------------- Anatomically Constrained Tractography ---------------------
 
     aparc_file=$(find "$SUBJECTS_DIR" -path "${SUBJECTS_DIR}/${sub_name}*/mri/aparc+aseg.mgz" -print -quit)
@@ -236,7 +246,7 @@ for ses in "${ses_nums[@]}"; do
     fi
     
     fs_subject_path=$(dirname "$(dirname "$aparc_file")")
-
+    
     # Create 5tt registered T1 volume and gray matter/white matter boundary seed using freesurfer segmentation
     if ! [ -f "5tt_hsvs.mif" ]; then
         mri_convert $fs_subject_path/mri/brain.mgz T1_FS.nii.gz
@@ -249,18 +259,7 @@ for ses in "${ses_nums[@]}"; do
         fi
     fi
     mri_convert $fs_subject_path/mri/aparc+aseg.mgz aparc+aseg.nii.gz
-    
-    if [ ! -f "AD.mif" ]; then
-        # Computing fractional anisotropy of full 10M track file
-        dwi2tensor ${sub_ses_name}_den_unr_preproc_unbiased.mif tensor.mif -force -nthreads $cores
-        tensor2metric tensor.mif -fa FA.mif -force -nthreads $cores
-        tensor2metric tensor.mif -ad AD.mif -force -nthreads $cores
-    fi
-    
-    if [ ! -f "RD.mif" ]; then
-        tensor2metric tensor.mif -rd RD.mif -force -nthreads $cores
-    fi
-    
+       
     cd $basedir
     continue
 # Skip the rest of the script. Tracks will be generated in AC-PC aligned space    

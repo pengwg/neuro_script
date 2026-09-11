@@ -78,8 +78,9 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
             $tckedit_cmd
         fi
         tracks_file_BL="$parcels_path/../parcel_tracks_aligned/through_nvmask2rois${n}LL.tck"
-        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/FA_aligned.mif $out_path/FA_nvmask2rois${n}LL.txt -stat_tck mean -nthreads $threads -force
-        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/AD_aligned.mif $out_path/AD_nvmask2rois${n}LL.txt -stat_tck mean -nthreads $threads -force
+        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/FA_aligned.nii.gz $out_path/FA_nvmask2rois${n}LL.txt -stat_tck mean -nthreads $threads -force
+        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/AD_aligned.nii.gz $out_path/AD_nvmask2rois${n}LL.txt -stat_tck mean -nthreads $threads -force
+        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/RD_aligned.nii.gz $out_path/RD_nvmask2rois${n}LL.txt -stat_tck mean -nthreads $threads -force
     done
     
     for n in "${N[@]}"; do
@@ -108,8 +109,9 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
             $tckedit_cmd
         fi
         tracks_file_BL="$parcels_path/../parcel_tracks_aligned/through_nvmask2rois${n}RR.tck"
-        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/FA_aligned.mif $out_path/FA_nvmask2rois${n}RR.txt -stat_tck mean -nthreads $threads -force
-        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/AD_aligned.mif $out_path/AD_nvmask2rois${n}RR.txt -stat_tck mean -nthreads $threads -force
+        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/FA_aligned.nii.gz $out_path/FA_nvmask2rois${n}RR.txt -stat_tck mean -nthreads $threads -force
+        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/AD_aligned.nii.gz $out_path/AD_nvmask2rois${n}RR.txt -stat_tck mean -nthreads $threads -force
+        tcksample $tracks_file_BL ${dwi_path}/mrtrix3/RD_aligned.nii.gz $out_path/RD_nvmask2rois${n}RR.txt -stat_tck mean -nthreads $threads -force
     done
 
     # tckmap $tracks_file $out_path/TDI_nvmask2rois_sift2.nii.gz -template $mask_file -tck_weights_in $weight_file -force -nthreads $threads
