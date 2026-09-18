@@ -7,17 +7,26 @@ label_vol = niftiread(label_info);
 out_path = fileparts(label_file);
 
 roi_mask = zeros(size(label_vol), 'like', label_vol);
+roi_mask_all = zeros(size(label_vol), 'like', label_vol);
 
 for k = 1 : length(LOIs_L)
+    roi_mask(:) = 0;
     roi_mask(ismember(label_vol, LOIs_L{k})) = 1;
-end
-niftiwrite(roi_mask, string(out_path)+"/include_ROIs_L", label_info, 'Compressed', true);
+    niftiwrite(roi_mask, string(out_path)+"/include_roi_L"+k, label_info, 'Compressed', true);
 
-roi_mask(:) = 0;
-for k = 1 : length(LOIs_R)
-    roi_mask(ismember(label_vol, LOIs_R{k})) = 1;
+    roi_mask_all(ismember(label_vol, LOIs_L{k})) = 1;
 end
-niftiwrite(roi_mask, string(out_path)+"/include_ROIs_R", label_info, 'Compressed', true);
+niftiwrite(roi_mask_all, string(out_path)+"/include_roi_L_all", label_info, 'Compressed', true);
+
+roi_mask_all(:) = 0;
+for k = 1 : length(LOIs_R)
+    roi_mask(:) = 0;
+    roi_mask(ismember(label_vol, LOIs_R{k})) = 1;
+    niftiwrite(roi_mask, string(out_path)+"/include_roi_R"+k, label_info, 'Compressed', true);
+
+    roi_mask_all(ismember(label_vol, LOIs_R{k})) = 1;
+end
+niftiwrite(roi_mask_all, string(out_path)+"/include_roi_R_all", label_info, 'Compressed', true);
 
 [NAc_L, NAc_R] = labels_of_NAc();
 
@@ -33,25 +42,17 @@ end
 %%
 function [LOIsL, LOIsR] = labels_of_interest()
  
-brainRegionsL = {"Left MFC"; % PFC
-                ["Left MOrG", "Left GRe"]; % Medial OFC
-                ["Left LOrG", "Left AOrG"]; % Lateral OFC
-                "Left ACgG"; % ACC
-                "Left Amygdala"; "Left Hippocampus"; 
-                "Left AIns"; "Left Thalamus"; "Left Ventral Pallidum" ; % "Ventral DC" 
-                "Left Substantia nigra and ventral tegmental area"; % VTA
-                "Left Basel Forebrain"; "Left MFG"; % Dorsal striatum
-                };
+brainRegionsL = {["Left MFC", "Left MOrG", "Left GRe"]; % VMPFC & Medial OFC 
+                 ["Left ACgG", "Left MSFG"]; % ACC & DMPFC
+                 ["Left LOrG", "Left AOrG", "Left AIns"]; % Lateral OFC & anterior insula
+                 "Left Substantia nigra and ventral tegmental area"; % SN/VTA
+                 "Left Amygdala"};
 
-brainRegionsR = {"Right MFC"; % PFC
-                ["Right MOrG", "Right GRe"]; % Medial OFC
-                ["Right LOrG", "Right AOrG"]; % Lateral OFC
-                "Right ACgG"; % ACC
-                "Right Amygdala"; "Right Hippocampus"; 
-                "Right AIns"; "Right Thalamus"; "Right Ventral Pallidum"; % "Ventral DC" 
-                "Right Substantia nigra and ventral tegmental area"; % VTA
-                "Right Basel Forebrain"; "Right MFG"; % Dorsal striatum
-                };
+brainRegionsR = {["Right MFC", "Right MOrG", "Right GRe"]; % VMPFC & Medial OFC 
+                 ["Right ACgG", "Right MSFG"]; % ACC & DMPFC
+                 ["Right LOrG", "Right AOrG", "Right AIns"]; % Lateral OFC & anterior insula
+                 "Right Substantia nigra and ventral tegmental area"; % SN/VTA
+                 "Right Amygdala"};
 
 T = readtable("../nmorph4mrtrix.csv");
 labels = T.Var1;
