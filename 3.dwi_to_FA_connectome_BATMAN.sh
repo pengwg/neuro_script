@@ -29,7 +29,7 @@
 cores=12
 
 # Absolute or relative path of the data folder to where the script located
-data_path=/mnt/evo/FUS-NV
+data_path=/mnt/evo/FUS-RCT
 
 num_tracks=10M
 
@@ -50,12 +50,12 @@ GREEN='\033[0;32m'
 NC='\033[0m'
 BOLD='\033[1m'
 
-sub_nums=(004 006 008 010 011 016 017 018 019 020 021 025 026 028)
-ses_nums=(ses-00 ses-01 ses-07 ses-30)
+sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025)
+ses_nums=(ses-1-00 ses-1-01 ses-1-07 ses-1-30 ses-1-90)
 
 for num in "${sub_nums[@]}"; do
 for ses in "${ses_nums[@]}"; do
-    sub_name="sub-OUDNV0$num"
+    sub_name="sub-OUDRC0$num"
     dwi_path=$data_path/$sub_name/$ses/dwi
     
     if [[ ! -d $dwi_path ]]; then
