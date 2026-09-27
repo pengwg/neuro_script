@@ -5,7 +5,7 @@ data_path=/mnt/evo/FUS-NV
 threads=12
 rerun=0
 
-sub_nums=(026)
+sub_nums=(028)
 ses_nums=(ses-00)
 
 x0=-9.5
@@ -38,7 +38,7 @@ treat_path="$(dirname "$T1_aligned")"
 
 if [[ ! -f "$treat_path/nmorphMS_aligned.nii.gz" ]]; then
     mri_synthmorph register -t $treat_path/mni_warp2aligned.nii.gz -T $treat_path/mni_warp2aligned.inv.nii.gz \
-        -o $treat_path/mni_aligned.nii.gz mni_icbm152_t1_tal_nlin_asym_09c.nii.gz $T1_aligned -g -j $threads
+        -o $treat_path/mni_aligned.nii.gz mni_icbm152_t1_tal_nlin_asym_09c.nii.gz $T1_aligned -j $threads
     mri_synthmorph apply -m nearest $treat_path/mni_warp2aligned.nii.gz nmorphMS_mni.nii.gz $treat_path/nmorphMS_aligned.nii.gz                 
 fi
 
@@ -47,43 +47,50 @@ if [[ ! -f "$treat_path/include_roi_L_all.nii.gz" ]]; then
     matlab -batch "gen_mask_targeting('$treat_path/nmorphMS_aligned.nii.gz')"
 fi
 
+tracks_in="tracks_10M_aligned"
+    
 for ses in "${ses_nums[@]}"; do
     mrtrix3_path=$data_path/$sub_name/$ses/dwi/mrtrix3
     out_path=$data_path/$sub_name/$ses/targeting
     mkdir -p $out_path
 
-    printf "\n${YELLOW}Entering ${out_path} ...$NC\n"
-
-    weights_tmp="$out_path/weights_tmp.txt"
-    tracks_tmp="$out_path/tracks_tmp.tck"      
+    printf "\n${YELLOW}Entering ${out_path} ...$NC\n"   
     
     #--------------------------------------------------------
-        tracks_file="$out_path/through_target2roi_L_all.tck"
-        weights_file="$out_path/through_target2roi_L_all_weights.txt"
+        weights_out="$out_path/ROIs_sift2_L_all.txt"
+        tracks_out="$out_path/ROIs_sift2_L_all.tck"   
         include_spec="$treat_path/include_roi_L_all.nii.gz"
 
         if [[ ! -f "$tracks_file" ]] || (( rerun )); then
-            tckedit_cmd="tckedit $mrtrix3_path/tracks_10M_aligned.tck $tracks_tmp \
+            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in.tck $tracks_out \
                 -include $include_spec \
                 -ends_only
-                -tck_weights_in $mrtrix3_path/sift2_10M_aligned.txt \
-                -tck_weights_out $weights_tmp \
-                -nthreads $threads -force"
-        
-            # echo $tckedit_cmd
-            $tckedit_cmd
-        
-            tckedit_cmd="tckedit $tracks_tmp $tracks_file \
-                -include $x0,$y0,$z0,$r \
-                -tck_weights_in $weights_tmp \
-                -tck_weights_out $weights_file \
+                -tck_weights_in $mrtrix3_path/$tracks_in.txt \
+                -tck_weights_out $weights_out \
                 -nthreads $threads -force"
         
             # echo $tckedit_cmd
             $tckedit_cmd
         fi
-        tckmap $tracks_tmp $out_path/TDI_ROIs_sift2_L_all.nii.gz -template $T1_aligned -tck_weights_in $weights_tmp -force -nthreads $threads
-        tckmap $tracks_file $out_path/TDI_target2roi_r${r}_sift2_LL_all.nii.gz -template $T1_aligned -tck_weights_in $weights_file -force -nthreads $threads
+        tckmap $tracks_out $out_path/TDI_ROIs_sift2_L_all.nii.gz -template $T1_aligned -tck_weights_in $weights_out -force -nthreads $threads
+        
+        weights_out="$out_path/ROIs_sift2_R_all.txt"
+        tracks_out="$out_path/ROIs_sift2_R_all.tck"  
+        include_spec="$treat_path/include_roi_R_all.nii.gz"
+
+        if [[ ! -f "$tracks_file" ]] || (( rerun )); then
+            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in.tck $tracks_out \
+                -include $include_spec \
+                -ends_only
+                -tck_weights_in $mrtrix3_path/$tracks_in.txt \
+                -tck_weights_out $weights_out \
+                -nthreads $threads -force"
+        
+            # echo $tckedit_cmd
+            $tckedit_cmd
+        fi
+        tckmap $tracks_out $out_path/TDI_ROIs_sift2_R_all.nii.gz -template $T1_aligned -tck_weights_in $weights_out -force -nthreads $threads
+    continue
     #----------------------------------------------------------------    
     N=({1..5})
     for n in "${N[@]}"; do
@@ -92,10 +99,10 @@ for ses in "${ses_nums[@]}"; do
         include_spec="$treat_path/include_roi_L$n.nii.gz"
 
         if [[ ! -f "$tracks_file" ]] || (( rerun )); then
-            tckedit_cmd="tckedit $mrtrix3_path/tracks_10M_aligned.tck $tracks_tmp \
+            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in.tck $tracks_tmp \
                 -include $include_spec \
                 -ends_only
-                -tck_weights_in $mrtrix3_path/sift2_10M_aligned.txt \
+                -tck_weights_in $mrtrix3_path/$tracks_in.txt \
                 -tck_weights_out $weights_tmp \
                 -nthreads $threads -force"
         
@@ -123,10 +130,10 @@ for ses in "${ses_nums[@]}"; do
         include_spec="$treat_path/include_roi_R$n.nii.gz"
         
         if [[ ! -f "$tracks_file" ]] || (( rerun )); then
-            tckedit_cmd="tckedit $mrtrix3_path/tracks_10M_aligned.tck $tracks_tmp \
+            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in.tck $tracks_tmp \
                 -include $include_spec \
                 -ends_only
-                -tck_weights_in $mrtrix3_path/sift2_10M_aligned.txt \
+                -tck_weights_in $mrtrix3_path/$tracks_in.txt \
                 -tck_weights_out $weights_tmp \
                 -nthreads $threads -force"
         

@@ -8,7 +8,7 @@ num_tracks=10M
 threads=12
 rerun=0
 
-sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025 026)
+sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025 026 028)
 ses_nums=(ses-00 ses-01 ses-07 ses-30)
 
 YELLOW='\033[0;33m'
@@ -49,7 +49,7 @@ for ses in "${ses_nums[@]}"; do
 
     # Register DWI volume to AC-PC aligned volume       
     if [[ ! -f "wmfod_norm_aligned.mif" ]]; then
-        mri_synthmorph register -m rigid -t dwi2aligned.lta -T dwi2aligned.inv.lta mean_b0_preprocessed.nii.gz T1_aligned_brain.nii.gz -g -j $threads
+        mri_synthmorph register -m rigid -t dwi2aligned.lta -T dwi2aligned.inv.lta mean_b0_preprocessed.nii.gz T1_aligned_brain.nii.gz -j $threads
         lta_convert --inlta dwi2aligned.lta --outitk dwi2aligned.itk.txt
         transformconvert dwi2aligned.itk.txt itk_import dwi2aligned.matrix.txt -force
         mrtransform wmfod_norm.mif -linear dwi2aligned.matrix.txt wmfod_norm_aligned.mif -reorient_fod yes -force
@@ -71,21 +71,22 @@ for ses in "${ses_nums[@]}"; do
     fi
 
     # Tracks generation
-    if [[ ! -f "tracks_${num_tracks}_aligned.tck" ]]; then
+    tracks_name="tracks_${num_tracks}_aligned"
+    if [[ ! -f $tracks_name.tck ]]; then
         5tt2gmwmi 5tt_hsvs_aligned.mif gmwmSeed_aligned.mif -force
         tckgen -act 5tt_hsvs_aligned.mif -backtrack -seed_gmwmi gmwmSeed_aligned.mif -select ${num_tracks} \
-            wmfod_norm_aligned.mif tracks_${num_tracks}_aligned.tck -cutoff 0.08 -nthreads $threads
-            #-crop_at_gmwmi
+               wmfod_norm_aligned.mif $tracks_name.tck -cutoff 0.08 -nthreads $threads
+               #-crop_at_gmwmi
         
         # Clean up and exit if user presses Ctrl->C
         if ! [[ $? -eq 0 ]]  ; then
-            rm tracks_${num_tracks}_aligned.tck
+            rm $tracks_name.tck
             exit 1
         fi
     fi
 
-    if [[ ! -f "sift2_${num_tracks}_aligned.txt" ]]; then
-        tcksift2 -act 5tt_hsvs_aligned.mif tracks_${num_tracks}_aligned.tck wmfod_norm_aligned.mif sift2_${num_tracks}_aligned.txt -nthreads $threads
+    if [[ ! -f "$tracks_name.txt" ]]; then
+        tcksift2 -act 5tt_hsvs_aligned.mif $tracks_name.tck wmfod_norm_aligned.mif $tracks_name.txt -nthreads $threads
     fi
     cd $basedir
 done
