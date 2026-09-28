@@ -19,7 +19,7 @@ roi_mask_all = zeros(size(label_vol), 'like', label_vol);
 for k = 1 : length(LOIs_L)
     roi_mask(:) = 0;
     roi_mask(ismember(label_vol, LOIs_L{k})) = 1;
-    niftiwrite(roi_mask, string(out_path)+"include_roi_L"+k, label_info, 'Compressed', true);
+    niftiwrite(roi_mask, fullfile(string(out_path), "include_roi_L"+k), label_info, 'Compressed', true);
 
     roi_mask_all(ismember(label_vol, LOIs_L{k})) = 1;
 end
