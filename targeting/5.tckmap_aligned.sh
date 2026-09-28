@@ -17,7 +17,7 @@ cd $(dirname %0)
 basedir=$(pwd)
 
 for num in "${sub_nums[@]}"; do
-sub_name=sub-ADEDR0$num
+sub_name=sub-OUDNV0$num
 
 T1_aligned=$(find $data_path/$sub_name -name "*_acpc-T1w.nii")
 if [[ ! -f "$T1_aligned" ]]; then
