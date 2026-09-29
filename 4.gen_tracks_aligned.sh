@@ -83,6 +83,7 @@ for ses in "${ses_nums[@]}"; do
             rm $tracks_name.tck
             exit 1
         fi
+        tckedit $tracks_name.tck -number 500k smallerTracts_500k_aligned.tck
     fi
 
     if [[ ! -f "$tracks_name.txt" ]]; then
