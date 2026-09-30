@@ -30,13 +30,13 @@ roi_mask = zeros(size(label_vol), 'like', label_vol);
 for k = 1 : length(LOIsL)
     roi_mask(:) = 0;
     roi_mask(ismember(label_vol, LOIsL{k})) = 1;
-    niftiwrite(roi_mask, string(out_path)+"/include_nmorph"+(k+1)+"L", label_info, 'Compressed', true);
+    niftiwrite(roi_mask, string(out_path)+"/include_nmorph_L"+k, label_info, 'Compressed', true);
 end
 
 for k = 1 : length(LOIsR)
     roi_mask(:) = 0;
     roi_mask(ismember(label_vol, LOIsR{k})) = 1;
-    niftiwrite(roi_mask, string(out_path)+"/include_nmorph"+(k+1)+"R", label_info, 'Compressed', true);
+    niftiwrite(roi_mask, string(out_path)+"/include_nmorph_R"+k, label_info, 'Compressed', true);
 end
 
 split_bilateral_mask(mask_file)
@@ -93,6 +93,8 @@ else
     idxL{axisLR} = mid+1:sz(axisLR);
     idxR{axisLR} = 1:mid;
 end
+
+out_path = fileparts(mask_file);
 
 mask_vol_L(idxR{:}) = 0;
 niftiwrite(mask_vol_L, fullfile(string(out_path), "mask_L"), mask_info, 'Compressed', true);
