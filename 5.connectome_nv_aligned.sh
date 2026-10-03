@@ -17,8 +17,8 @@ for num in "${sub_nums[@]}"; do
 mask_file=$(find $data_path/sub-OUDNV0$num -type f -name "*NaviFUS.nii.gz")
 parcels_path=$(dirname $mask_file)
 parcels_file="$parcels_path/parcels_nmorph.nii.gz"
-mask_L="$parcels_path/mask_L.nii.gz"
-mask_R="$parcels_path/mask_R.nii.gz"
+mask_L="$parcels_path/mask_L.nii"
+mask_R="$parcels_path/mask_R.nii"
 
 if [[ ! -f "$mask_L" ]] || (( rerun )); then
     label_file=$(find $parcels_path -type f -name "*acpc_nmorph4.nii.gz" | head -n 1)
@@ -36,7 +36,7 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
         
     N=({1..17})
     for n in "${N[@]}"; do
-        include_spec="$parcels_path/include_nmorph_L$n.nii.gz"
+        include_spec="$parcels_path/include_nmorph_L$n.nii"
         tracks_file="$out_path/through_Lnv2L$n.tck"
         weights_file="$out_path/through_Lnv2L${n}_weights.txt"
         
@@ -65,7 +65,7 @@ for dwi_path in $(find $data_path/sub-OUDNV0$num -type d -name dwi); do
     done
     
     for n in "${N[@]}"; do
-        include_spec="$parcels_path/include_nmorph_R$n.nii.gz"
+        include_spec="$parcels_path/include_nmorph_R$n.nii"
         tracks_file="$out_path/through_Rnv2R$n.tck"
         weights_file="$out_path/through_Rnv2R${n}_weights.txt"
         
