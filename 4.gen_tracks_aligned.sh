@@ -11,7 +11,7 @@ rerun=0
 sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025)
 ses_nums=(ses-1-00 ses-1-01 ses-1-07 ses-1-30 ses-1-90)
 
-treat_path=$data_path/exablate-output
+treat_data_path=$data_path/exablate-output
 
 YELLOW='\033[0;33m'
 GREEN='\033[0;32m'
@@ -36,7 +36,7 @@ for ses in "${ses_nums[@]}"; do
         exit
     fi   
 
-    T1_aligned=$(find $treat_path/sub-RCT-$num -name "*acpc-T1w.nii" | head -n 1)
+    T1_aligned=$(find $treat_data_path/sub-RCT-$num -name "*acpc-T1w.nii" | head -n 1)
     if [[ ! -f "$T1_aligned" ]]; then
         echo "${sub_name} has no ACPC aligned volume!"
         continue
@@ -73,23 +73,23 @@ for ses in "${ses_nums[@]}"; do
     fi
 
     # Tracks generation
-    tracks_name="tracks_${num_tracks}_aligned"
-    if [[ ! -f $tracks_name.tck ]]; then
+    tracks_name="tracks_${num_tracks}_aligned.tck"
+    if [[ ! -f $tracks_name ]]; then
         5tt2gmwmi 5tt_hsvs_aligned.mif gmwmSeed_aligned.mif -force
         tckgen -act 5tt_hsvs_aligned.mif -backtrack -seed_gmwmi gmwmSeed_aligned.mif -select ${num_tracks} \
-               wmfod_norm_aligned.mif $tracks_name.tck -cutoff 0.08 -nthreads $threads
+               wmfod_norm_aligned.mif $tracks_name -cutoff 0.08 -nthreads $threads
                #-crop_at_gmwmi
         
         # Clean up and exit if user presses Ctrl->C
         if ! [[ $? -eq 0 ]]  ; then
-            rm $tracks_name.tck
+            rm $tracks_name
             exit 1
         fi
-        tckedit $tracks_name.tck -number 500k smallerTracts_500k_aligned.tck
+        tckedit $tracks_name -number 500k smallerTracts_500k_aligned.tck
     fi
 
-    if [[ ! -f "$tracks_name.txt" ]]; then
-        tcksift2 -act 5tt_hsvs_aligned.mif $tracks_name.tck wmfod_norm_aligned.mif $tracks_name.txt -nthreads $threads
+    if [[ ! -f "sift2_${num_tracks}_aligned.txt" ]]; then
+        tcksift2 -act 5tt_hsvs_aligned.mif $tracks_name wmfod_norm_aligned.mif sift2_${num_tracks}_aligned.txt.txt -nthreads $threads
     fi
     cd $basedir
 done
