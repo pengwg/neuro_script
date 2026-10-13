@@ -95,14 +95,16 @@ for num in "${sub_nums[@]}"; do
 					-nthreads $threads -force"
 
 				$tckedit_cmd
+			    
+			    if [ -s $weights_tmp ]; then
+				    tckedit_cmd="tckedit $tracks_tmp $tracks_file \
+					    -include ${mask_L}_aligned.nii \
+					    -tck_weights_in $weights_tmp \
+					    -tck_weights_out $weights_file \
+					    -nthreads $threads -force"
 			
-				tckedit_cmd="tckedit $tracks_tmp $tracks_file \
-					-include ${mask_L}_aligned.nii \
-					-tck_weights_in $weights_tmp \
-					-tck_weights_out $weights_file \
-					-nthreads $threads -force"
-			
-				$tckedit_cmd
+				    $tckedit_cmd
+				fi
 			fi
 			
 			if ! [ $? -eq 0 ]; then
@@ -134,14 +136,16 @@ for num in "${sub_nums[@]}"; do
 					-nthreads $threads -force"
 			
 				$tckedit_cmd
+			    
+			    if [ -s $weights_tmp ]; then
+				    tckedit_cmd="tckedit $tracks_tmp $tracks_file \
+					    -include ${mask_R}_aligned.nii \
+					    -tck_weights_in $weights_tmp \
+					    -tck_weights_out $weights_file \
+					    -nthreads $threads -force"
 			
-				tckedit_cmd="tckedit $tracks_tmp $tracks_file \
-					-include ${mask_R}_aligned.nii \
-					-tck_weights_in $weights_tmp \
-					-tck_weights_out $weights_file \
-					-nthreads $threads -force"
-			
-				$tckedit_cmd
+				    $tckedit_cmd
+				fi
 			fi
 			
 			if ! [ $? -eq 0 ]; then
