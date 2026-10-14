@@ -89,7 +89,7 @@ for ses in "${ses_nums[@]}"; do
     fi
 
     if [[ ! -f "sift2_${num_tracks}_aligned.txt" ]]; then
-        tcksift2 -act 5tt_hsvs_aligned.mif $tracks_name wmfod_norm_aligned.mif sift2_${num_tracks}_aligned.txt.txt -nthreads $threads
+        tcksift2 -act 5tt_hsvs_aligned.mif $tracks_name wmfod_norm_aligned.mif sift2_${num_tracks}_aligned.txt -nthreads $threads
     fi
     cd $basedir
 done
