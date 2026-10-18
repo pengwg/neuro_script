@@ -6,7 +6,7 @@ threads=12
 rerun=0
 
 sub_nums=(001 005 006 010 011 012 013 015 016 018 021 022 023 025)
-ses_nums=(ses-1-00 ses-1-01 ses-1-07 ses-1-30 ses-1-90)
+ses_nums=(ses-1-00 ses-1-01 ses-1-07 ses-1-30 ses-1-90 ses-2-00 ses-2-01 ses-2-07 ses-2-30 ses-2-90)
 
 treat_data_path=$data_path/exablate-output
 
@@ -54,6 +54,8 @@ for num in "${sub_nums[@]}"; do
 		transformconvert $treat_path/BL2aligned.itk.txt itk_import $treat_path/BL2aligned.matrix.txt -force
 		mrtransform $mask_L.nii.gz -linear $treat_path/BL2aligned.matrix.txt ${mask_L}_aligned.nii -force
 		mrtransform $mask_R.nii.gz -linear $treat_path/BL2aligned.matrix.txt ${mask_R}_aligned.nii -force
+		gzip -k ${mask_L}_aligned.nii
+		gzip -k ${mask_R}_aligned.nii
 	fi
 		
 	for ses in "${ses_nums[@]}"; do

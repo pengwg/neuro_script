@@ -51,7 +51,7 @@ NC='\033[0m'
 BOLD='\033[1m'
 
 sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025)
-ses_nums=(ses-1-00 ses-1-01 ses-1-07 ses-1-30 ses-1-90)
+ses_nums=(ses-1-00 ses-1-01 ses-1-07 ses-1-30 ses-1-90 ses-2-00 ses-2-01 ses-2-07 ses-2-30 ses-2-90)
 
 for num in "${sub_nums[@]}"; do
 for ses in "${ses_nums[@]}"; do
