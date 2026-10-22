@@ -5,7 +5,7 @@ data_path=/mnt/evo/FUS-NV
 threads=12
 rerun=0
 
-sub_nums=(028)
+sub_nums=(030)
 ses_nums=(ses-00)
 
 YELLOW='\033[0;33m'
@@ -19,7 +19,7 @@ basedir=$(pwd)
 for num in "${sub_nums[@]}"; do
 sub_name=sub-OUDNV0$num
 
-T1_aligned=$(find $data_path/$sub_name -name "*_acpc-T1w.nii")
+T1_aligned=$(find $data_path/$sub_name -name "*_acpc-T1w.nii*")
 if [[ ! -f "$T1_aligned" ]]; then
     echo "${sub_name} has no ACPC aligned volume!"
     exit
@@ -37,8 +37,6 @@ if [[ ! -f "$treat_path/include_roi_L_all.nii.gz" ]]; then
     matlab -batch "gen_mask_targeting('$treat_path/nmorphMS_aligned.nii.gz')"
 fi
 
-tracks_in="tracks_10M_aligned"
-    
 for ses in "${ses_nums[@]}"; do
     mrtrix3_path=$data_path/$sub_name/$ses/dwi/mrtrix3
     out_path=$data_path/$sub_name/$ses/targeting
@@ -47,15 +45,18 @@ for ses in "${ses_nums[@]}"; do
     printf "\n${YELLOW}Entering ${out_path} ...$NC\n"   
     
     #--------------------------------------------------------
+    tracks_in="tracks_10M_aligned.tck"
+    weights_in="sift2_10M_aligned.txt"
+    
         weights_out="$out_path/ROIs_sift2_L_all.txt"
         tracks_out="$out_path/ROIs_sift2_L_all.tck"   
         include_spec="$treat_path/include_roi_L_all.nii.gz"
 
         if [[ ! -f "$tracks_out" ]] || (( rerun )); then
-            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in.tck $tracks_out \
+            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in $tracks_out \
                 -include $include_spec \
                 -ends_only
-                -tck_weights_in $mrtrix3_path/$tracks_in.txt \
+                -tck_weights_in $mrtrix3_path/$weights_in \
                 -tck_weights_out $weights_out \
                 -nthreads $threads -force"
         
@@ -71,10 +72,10 @@ for ses in "${ses_nums[@]}"; do
         include_spec="$treat_path/include_roi_R_all.nii.gz"
 
         if [[ ! -f "$tracks_out" ]] || (( rerun )); then
-            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in.tck $tracks_out \
+            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in $tracks_out \
                 -include $include_spec \
                 -ends_only
-                -tck_weights_in $mrtrix3_path/$tracks_in.txt \
+                -tck_weights_in $mrtrix3_path/$weights_in \
                 -tck_weights_out $weights_out \
                 -nthreads $threads -force"
         
@@ -85,7 +86,10 @@ for ses in "${ses_nums[@]}"; do
         fi
         
 
-    #----------------------------------------------------------------    
+    #----------------------------------------------------------------
+    tracks_in="$out_path/ROIs_sift2_L_all.tck"
+    weights_in="$out_path/ROIs_sift2_L_all.txt"
+    
     N=({1..5})
     for n in "${N[@]}"; do
         weights_out="$out_path/ROIs_sift2_L$n.txt"
@@ -93,10 +97,10 @@ for ses in "${ses_nums[@]}"; do
         include_spec="$treat_path/include_roi_L$n.nii.gz"
 
         if [[ ! -f "$tracks_out" ]] || (( rerun )); then
-            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in.tck $tracks_out \
+            tckedit_cmd="tckedit $tracks_in $tracks_out \
                 -include $include_spec \
                 -ends_only
-                -tck_weights_in $mrtrix3_path/$tracks_in.txt \
+                -tck_weights_in $weights_in \
                 -tck_weights_out $weights_out \
                 -nthreads $threads -force"
         
@@ -107,16 +111,19 @@ for ses in "${ses_nums[@]}"; do
         fi
     done
     
+    tracks_in="$out_path/ROIs_sift2_R_all.tck"
+    weights_in="$out_path/ROIs_sift2_R_all.txt"
+    
     for n in "${N[@]}"; do
         weights_out="$out_path/ROIs_sift2_R$n.txt"
         tracks_out="$out_path/ROIs_sift2_R$n.tck"
         include_spec="$treat_path/include_roi_R$n.nii.gz"
         
         if [[ ! -f "$tracks_out" ]] || (( rerun )); then
-            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in.tck $tracks_out \
+            tckedit_cmd="tckedit $tracks_in $tracks_out \
                 -include $include_spec \
                 -ends_only
-                -tck_weights_in $mrtrix3_path/$tracks_in.txt \
+                -tck_weights_in $weights_in \
                 -tck_weights_out $weights_out \
                 -nthreads $threads -force"
         

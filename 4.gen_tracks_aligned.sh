@@ -8,7 +8,7 @@ num_tracks=10M
 threads=12
 rerun=0
 
-sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025 026 028)
+sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025 026 028 030)
 ses_nums=(ses-00 ses-01 ses-07 ses-30)
 
 YELLOW='\033[0;33m'
@@ -34,7 +34,7 @@ for ses in "${ses_nums[@]}"; do
         exit
     fi   
 
-    T1_aligned=$(find $data_path/$sub_name -name "*_acpc-T1w.nii" | head -n 1)
+    T1_aligned=$(find $data_path/$sub_name -name "*_acpc-T1w.nii*" | head -n 1)
 
     if [[ ! -f "$T1_aligned" ]]; then
         echo "${sub_name} has no ACPC aligned volume!"
