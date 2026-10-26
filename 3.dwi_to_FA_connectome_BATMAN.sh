@@ -128,36 +128,50 @@ for ses in "${ses_nums[@]}"; do
         mrview ${PA_files[0]} -overlay.load ${PA_files[1]} -overlay.load ${PA_files[2]} &
     fi       
 
-# Wrapper for FSL's topup and eddy
-    if ! [ -f "${sub_ses_name}_den_unr_preproc.mif" ]; then
-        dwifslpreproc ${sub_ses_name}_den_unr.mif ${sub_ses_name}_den_unr_preproc.mif -pe_dir AP -rpe_pair -se_epi b0_pair.mif -topup_options " --nthr="$cores -eddy_options " --slm=linear --data_is_shelled"
+# Shard-Recon in-slice motion correction
+    if ! [ -f "${sub_ses_name}_den_unr_sh.mif" ]; then
+        dwimotioncorrect ${sub_ses_name}_den_unr.mif ${sub_ses_name}_den_unr_sh.mif -fslgrad ${dwi_path}/$sub_dwi.bvec ${dwi_path}/$sub_dwi.bval -nthreads $cores -force
         
         # Clean up and exit if user presses Ctrl->C
         if ! [ $? -eq 0 ]; then
-            rm ${sub_ses_name}_den_unr_preproc.mif
+            rm ${sub_ses_name}_den_unr_sh.mif
+            exit 1
+        fi
+    fi
+        mrconvert ${sub_ses_name}_den_unr.mif original_dwi.mif -export_grad_mrtrix $sub_dwi.b -force
+        mssh2amp ${sub_ses_name}_den_unr_sh.mif $sub_dwi.b ${sub_ses_name}_den_unr_mc_preproc.mif -force
+
+
+# Wrapper for FSL's topup and eddy
+    if ! [ -f "${sub_ses_name}_den_unr_mc_preproc.mif" ]; then
+        # dwifslpreproc ${sub_ses_name}_den_unr_mc.mif ${sub_ses_name}_den_unr_mc_preproc.mif -pe_dir AP -rpe_pair -se_epi b0_pair.mif -topup_options " --nthr="$cores -eddy_options " --slm=linear --data_is_shelled"
+        
+        # Clean up and exit if user presses Ctrl->C
+        if ! [ $? -eq 0 ]; then
+            rm ${sub_ses_name}_den_unr_mc_preproc.mif
             exit 1
         fi
     fi
 
 # Bias correction with ANTs
-    if ! [ -f "${sub_ses_name}_den_unr_preproc_unbiased.mif" ]; then
-        dwibiascorrect ants ${sub_ses_name}_den_unr_preproc.mif ${sub_ses_name}_den_unr_preproc_unbiased.mif -bias bias.mif -nthreads $cores -force
+    if ! [ -f "${sub_ses_name}_den_unr_mc_preproc_unbiased.mif" ]; then
+        dwibiascorrect ants ${sub_ses_name}_den_unr_mc_preproc.mif ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -bias bias.mif -nthreads $cores -force
         if ! [ $? -eq 0 ]; then
-            rm ${sub_ses_name}_den_unr_preproc_unbiased.mif 
+            rm ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif 
             exit 1
         fi
         
-        dwiextract ${sub_ses_name}_den_unr_preproc_unbiased.mif - -bzero | mrmath - mean mean_b0_preprocessed.mif -axis 3 -force
+        dwiextract ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif - -bzero | mrmath - mean mean_b0_preprocessed.mif -axis 3 -force
         mrconvert mean_b0_preprocessed.mif mean_b0_preprocessed.nii.gz -force
     fi
     
     if ! [ $QC -eq 0 ]; then
-        mrview ${sub_ses_name}_den_unr_preproc_unbiased.mif -overlay.load bias.mif &
+        mrview ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -overlay.load bias.mif &
     fi
        
 # Estimate response function(s) for spherical deconvolution
     if ! [ -f "wm.txt" ]; then
-        dwi2response dhollander ${sub_ses_name}_den_unr_preproc_unbiased.mif wm.txt gm.txt csf.txt -force -nthreads $cores
+        dwi2response dhollander ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif wm.txt gm.txt csf.txt -force -nthreads $cores
         
         # Continue script if dwi2response failed
         if ! [ $? -eq 0 ]; then
@@ -172,16 +186,16 @@ for ses in "${ses_nums[@]}"; do
     fi
     
 # Generate fibre orientation distributions
-    if ! [ -f "${sub_ses_name}_den_unr_preproc_unbiased_mask.nii.gz" ]; then
-        #dwi2mask ${sub_ses_name}_den_unr_preproc_unbiased.mif mask.mif -force -nthreads $cores
+    if ! [ -f "${sub_ses_name}_den_unr_mc_preproc_unbiased_mask.nii.gz" ]; then
+        #dwi2mask ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif mask.mif -force -nthreads $cores
         
-        mrconvert ${sub_ses_name}_den_unr_preproc_unbiased.mif ${sub_ses_name}_den_unr_preproc_unbiased.nii.gz -force
-        bet ${sub_ses_name}_den_unr_preproc_unbiased.nii.gz ${sub_ses_name}_den_unr_preproc_unbiased -m -n -f 0.2  
-        mrconvert ${sub_ses_name}_den_unr_preproc_unbiased_mask.nii.gz mask.mif
+        mrconvert ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif ${sub_ses_name}_den_unr_mc_preproc_unbiased.nii.gz -force
+        bet ${sub_ses_name}_den_unr_mc_preproc_unbiased.nii.gz ${sub_ses_name}_den_unr_mc_preproc_unbiased -m -n -f 0.2  
+        mrconvert ${sub_ses_name}_den_unr_mc_preproc_unbiased_mask.nii.gz mask.mif
     fi
     
     if ! [ -f "wmfod.mif" ]; then
-        dwi2fod msmt_csd ${sub_ses_name}_den_unr_preproc_unbiased.mif -mask mask.mif wm.txt wmfod.mif gm.txt gmfod.mif csf.txt csffod.mif -nthreads $cores
+        dwi2fod msmt_csd ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -mask mask.mif wm.txt wmfod.mif gm.txt gmfod.mif csf.txt csffod.mif -nthreads $cores
         
         # Clean up and exit if user presses Ctrl->C
         if ! [ $? -eq 0 ]; then
@@ -196,7 +210,7 @@ for ses in "${ses_nums[@]}"; do
     fi      
     
     if ! [ $QC -eq 0 ]; then
-        mrview ${sub_ses_name}_den_unr_preproc_unbiased.mif -overlay.load vf.mif &
+        mrview ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -overlay.load vf.mif &
         # display the white matter FOD on a map which shows the estimated volume fraction of each tissue
         mrview vf.mif -odf.load_sh wmfod.mif &
     fi
@@ -216,9 +230,9 @@ for ses in "${ses_nums[@]}"; do
     
 # Run DTIFIT with weighted least squares
     if ! [ -f "${sub_ses_name}_dti_V1.nii.gz" ]; then
-        dtifit -k ${sub_ses_name}_den_unr_preproc_unbiased.nii.gz \
+        dtifit -k ${sub_ses_name}_den_unr_mc_preproc_unbiased.nii.gz \
                -o ${sub_ses_name}_dti \
-               -m ${sub_ses_name}_den_unr_preproc_unbiased_mask.nii.gz \
+               -m ${sub_ses_name}_den_unr_mc_preproc_unbiased_mask.nii.gz \
                -r ../$sub_dwi.bvec \
                -b ../$sub_dwi.bval \
                -w
@@ -228,7 +242,7 @@ for ses in "${ses_nums[@]}"; do
     
     if [ ! -f "AD.mif" ]; then
         # Computing fractional anisotropy of full 10M track file
-        dwi2tensor ${sub_ses_name}_den_unr_preproc_unbiased.mif tensor.mif -force -nthreads $cores
+        dwi2tensor ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif tensor.mif -force -nthreads $cores
         tensor2metric tensor.mif -fa FA.mif -force -nthreads $cores
         tensor2metric tensor.mif -ad AD.mif -force -nthreads $cores
         tensor2metric tensor.mif -rd RD.mif -force -nthreads $cores
@@ -306,7 +320,7 @@ for ses in "${ses_nums[@]}"; do
     if ! [ -f "sift2_${num_tracks}.txt" ]; then
         # tcksift -act 5tt_coreg.mif -term_number 100k tracks_${num_tracks}.tck wmfod_norm.mif sift2_${num_tracks}.tck -nthreads $cores
         tcksift2 -act 5tt_coreg_hsvs.mif -out_mu sift2_mu.txt -out_coeffs sift2_coeffs.txt tracks_${num_tracks}.tck wmfod_norm.mif sift2_${num_tracks}.txt -nthreads $cores
-        tckedit tracks_${num_tracks}.tck -number 200k smallerTracts_200k.tck
+        tckedit tracks_${num_tracks}.tck -number 500k smallerTracts_500k.tck
     fi
             
     if ! [ $QC -eq 0 ]; then
