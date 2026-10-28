@@ -137,14 +137,14 @@ for ses in "${ses_nums[@]}"; do
             rm ${sub_ses_name}_den_unr_sh.mif
             exit 1
         fi
-    fi
         mrconvert ${sub_ses_name}_den_unr.mif original_dwi.mif -export_grad_mrtrix $sub_dwi.b -force
-        mssh2amp ${sub_ses_name}_den_unr_sh.mif $sub_dwi.b ${sub_ses_name}_den_unr_mc_preproc.mif -force
+        mssh2amp ${sub_ses_name}_den_unr_sh.mif $sub_dwi.b ${sub_ses_name}_den_unr_mc.mif -force
+    fi
 
 
 # Wrapper for FSL's topup and eddy
     if ! [ -f "${sub_ses_name}_den_unr_mc_preproc.mif" ]; then
-        # dwifslpreproc ${sub_ses_name}_den_unr_mc.mif ${sub_ses_name}_den_unr_mc_preproc.mif -pe_dir AP -rpe_pair -se_epi b0_pair.mif -topup_options " --nthr="$cores -eddy_options " --slm=linear --data_is_shelled"
+        dwifslpreproc ${sub_ses_name}_den_unr_mc.mif ${sub_ses_name}_den_unr_mc_preproc.mif -pe_dir AP -rpe_pair -se_epi b0_pair.mif -topup_options " --nthr="$cores -eddy_options " --slm=linear --data_is_shelled"
         
         # Clean up and exit if user presses Ctrl->C
         if ! [ $? -eq 0 ]; then
