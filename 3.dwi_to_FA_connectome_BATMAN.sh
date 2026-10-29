@@ -59,6 +59,7 @@ for ses in "${ses_nums[@]}"; do
     dwi_path=$data_path/$sub_name/$ses/dwi
     
     if [[ ! -d $dwi_path ]]; then
+        echo "$dwi_path does not exist!"
         continue
     fi
     
@@ -70,7 +71,7 @@ for ses in "${ses_nums[@]}"; do
 # Search NIFTIs by HIGH_RES and 2mm_PA in filesnames and convert them to mif
     sub_dwi_nii=$(ls *acq-hardi_dwi.nii.gz | head -n 1)
     if [ -z "$sub_dwi_nii" ]; then
-        echo -e "${YELLOW}DWI files not found in ${sessions_dir[$n]}.$NC"
+        echo -e "${YELLOW}DWI files not found.$NC"
         cd $basedir
         continue
     fi
@@ -129,7 +130,7 @@ for ses in "${ses_nums[@]}"; do
     fi       
 
 # Shard-Recon in-slice motion correction
-    if ! [ -f "${sub_ses_name}_den_unr_sh.mif" ]; then
+    if ! [ -f "${sub_ses_name}_den_unr_mc.mif" ]; then
         dwimotioncorrect ${sub_ses_name}_den_unr.mif ${sub_ses_name}_den_unr_sh.mif -fslgrad ${dwi_path}/$sub_dwi.bvec ${dwi_path}/$sub_dwi.bval -nthreads $cores -force
         
         # Clean up and exit if user presses Ctrl->C
@@ -155,34 +156,34 @@ for ses in "${ses_nums[@]}"; do
 
 # Bias correction with ANTs
     if ! [ -f "${sub_ses_name}_den_unr_mc_preproc_unbiased.mif" ]; then
-        dwibiascorrect ants ${sub_ses_name}_den_unr_mc_preproc.mif ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -bias bias.mif -nthreads $cores -force
+        dwibiascorrect ants ${sub_ses_name}_den_unr_mc_preproc.mif ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -bias bias_mc.mif -nthreads $cores -force
         if ! [ $? -eq 0 ]; then
             rm ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif 
             exit 1
         fi
         
-        dwiextract ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif - -bzero | mrmath - mean mean_b0_preprocessed.mif -axis 3 -force
-        mrconvert mean_b0_preprocessed.mif mean_b0_preprocessed.nii.gz -force
+        dwiextract ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif - -bzero | mrmath - mean mean_b0_preprocessed_mc.mif -axis 3 -force
+        mrconvert mean_b0_preprocessed_mc.mif mean_b0_preprocessed_mc.nii.gz -force
     fi
     
     if ! [ $QC -eq 0 ]; then
-        mrview ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -overlay.load bias.mif &
+        mrview ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -overlay.load bias_mc.mif &
     fi
        
 # Estimate response function(s) for spherical deconvolution
-    if ! [ -f "wm.txt" ]; then
-        dwi2response dhollander ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif wm.txt gm.txt csf.txt -force -nthreads $cores
+    if ! [ -f "wm_mc.txt" ]; then
+        dwi2response dhollander ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif wm_mc.txt gm_mc.txt csf_mc.txt -force -nthreads $cores
         
         # Continue script if dwi2response failed
         if ! [ $? -eq 0 ]; then
-            rm wm.txt gm.txt csf.txt 
+            rm wm_mc.txt gm_mc.txt csf_mc.txt 
             cd $basedir
             continue
         fi
     fi    
     
     if ! [ $QC -eq 0 ]; then
-        shview wm.txt &
+        shview wm_mc.txt &
     fi
     
 # Generate fibre orientation distributions
@@ -191,61 +192,61 @@ for ses in "${ses_nums[@]}"; do
         
         mrconvert ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif ${sub_ses_name}_den_unr_mc_preproc_unbiased.nii.gz -force
         bet ${sub_ses_name}_den_unr_mc_preproc_unbiased.nii.gz ${sub_ses_name}_den_unr_mc_preproc_unbiased -m -n -f 0.2  
-        mrconvert ${sub_ses_name}_den_unr_mc_preproc_unbiased_mask.nii.gz mask.mif
+        mrconvert ${sub_ses_name}_den_unr_mc_preproc_unbiased_mask.nii.gz mask_mc.mif
     fi
     
-    if ! [ -f "wmfod.mif" ]; then
-        dwi2fod msmt_csd ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -mask mask.mif wm.txt wmfod.mif gm.txt gmfod.mif csf.txt csffod.mif -nthreads $cores
+    if ! [ -f "wmfod_mc.mif" ]; then
+        dwi2fod msmt_csd ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -mask mask_mc.mif wm_mc.txt wmfod_mc.mif gm_mc.txt gmfod_mc.mif csf_mc.txt csffod_mc.mif -nthreads $cores
         
         # Clean up and exit if user presses Ctrl->C
         if ! [ $? -eq 0 ]; then
-            rm wmfod.mif gmfod.mif csffod.mif 
+            rm wmfod_mc.mif gmfod_mc.mif csffod_mc.mif 
             exit 1
         fi
     fi
     
 # Create volume fraction for result inspection
-    if ! [ -f "vf.mif" ]; then
-        mrconvert -coord 3 0 wmfod.mif - | mrcat csffod.mif gmfod.mif - vf.mif    
+    if ! [ -f "vf_mc.mif" ]; then
+        mrconvert -coord 3 0 wmfod_mc.mif - | mrcat csffod_mc.mif gmfod_mc.mif - vf_mc.mif    
     fi      
     
     if ! [ $QC -eq 0 ]; then
-        mrview ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -overlay.load vf.mif &
+        mrview ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif -overlay.load vf_mc.mif &
         # display the white matter FOD on a map which shows the estimated volume fraction of each tissue
-        mrview vf.mif -odf.load_sh wmfod.mif &
+        mrview vf_mc.mif -odf.load_sh wmfod_mc.mif &
     fi
  
 # Intensity normalization 
-    if ! [ -f "wmfod_norm.mif" ]; then
-        mtnormalise wmfod.mif wmfod_norm.mif gmfod.mif gmfod_norm.mif csffod.mif csffod_norm.mif -mask mask.mif -force -nthreads $cores
+    if ! [ -f "wmfod_norm_mc.mif" ]; then
+        mtnormalise wmfod_mc.mif wmfod_norm_mc.mif gmfod_mc.mif gmfod_norm_mc.mif csffod_mc.mif csffod_norm_mc.mif -mask mask_mc.mif -force -nthreads $cores
         
         # Clean up and exit if user presses Ctrl->C
         if ! [ $? -eq 0 ]; then
-            rm wmfod_norm.mif gmfod_norm.mif csffod_norm.mif
+            rm wmfod_norm_mc.mif gmfod_norm_mc.mif csffod_norm_mc.mif
             exit 1
         fi
     fi
     
-    echo -e "${GREEN}${sessions_dir[$n]} FOD done.$NC"
+    echo -e "${GREEN}$sub_name/$ses FOD done.$NC"
     
 # Run DTIFIT with weighted least squares
     if ! [ -f "${sub_ses_name}_dti_V1.nii.gz" ]; then
         dtifit -k ${sub_ses_name}_den_unr_mc_preproc_unbiased.nii.gz \
-               -o ${sub_ses_name}_dti \
+               -o ${sub_ses_name}_dti_mc \
                -m ${sub_ses_name}_den_unr_mc_preproc_unbiased_mask.nii.gz \
                -r ../$sub_dwi.bvec \
                -b ../$sub_dwi.bval \
                -w
     fi
     
-    echo -e "${GREEN}${sessions_dir[$n]} DTI done.$NC"
+    echo -e "${GREEN}$sub_name/$ses DTI done.$NC"
     
-    if [ ! -f "AD.mif" ]; then
-        # Computing fractional anisotropy of full 10M track file
-        dwi2tensor ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif tensor.mif -force -nthreads $cores
-        tensor2metric tensor.mif -fa FA.mif -force -nthreads $cores
-        tensor2metric tensor.mif -ad AD.mif -force -nthreads $cores
-        tensor2metric tensor.mif -rd RD.mif -force -nthreads $cores
+    if [ ! -f "${sub_ses_name}_AD_mc.mif" ]; then
+        # Computing fractional anisotropy of full 10M track file./
+        dwi2tensor ${sub_ses_name}_den_unr_mc_preproc_unbiased.mif tensor_mc.mif -force -nthreads $cores
+        tensor2metric tensor_mc.mif -fa ${sub_ses_name}_FA_mc.mif -force -nthreads $cores
+        tensor2metric tensor_mc.mif -ad ${sub_ses_name}_AD_mc.mif -force -nthreads $cores
+        tensor2metric tensor_mc.mif -rd ${sub_ses_name}_RD_mc.mif -force -nthreads $cores
     fi
 # ----------------- Anatomically Constrained Tractography ---------------------
 
@@ -273,11 +274,13 @@ for ses in "${ses_nums[@]}"; do
        
     cd $basedir
     continue
-# Skip the rest of the script. Tracks will be generated in AC-PC aligned space    
+    
+# Skip the rest of the script. Tracks will be generated in AC-PC aligned space  
+# *****************************************************************************
 
 # Register freesurfer segmentation to dwi mean_b0
     if ! [ -f "aparc+aseg_coreg.nii.gz" ]; then
-        mri_synthmorph register -m rigid -t FS2dwi.lta -T FS2dwi.inv.lta T1_FS.nii.gz mean_b0_preprocessed.nii.gz -g -j $cores
+        mri_synthmorph register -m rigid -t FS2dwi.lta -T FS2dwi.inv.lta T1_FS.nii.gz mean_b0_preprocessed_mc.nii.gz -g -j $cores
         lta_convert --inlta FS2dwi.lta --outitk FS2dwi.itk.txt
         transformconvert FS2dwi.itk.txt itk_import FS2dwi.matrix.txt
         
@@ -292,7 +295,7 @@ for ses in "${ses_nums[@]}"; do
 
     # Check registration
     if ! [ $QC -eq 0 ]; then
-        mrview mean_b0_preprocessed.mif -overlay.load T1_FS_coreg.nii.gz -overlay.load aparc+aseg_coreg.nii.gz &
+        mrview mean_b0_preprocessed_mc.mif -overlay.load T1_FS_coreg.nii.gz -overlay.load aparc+aseg_coreg.nii.gz &
     fi
 
 #------------------- Whole brain tracks -----------------------------    
@@ -307,7 +310,7 @@ for ses in "${ses_nums[@]}"; do
     
 # Tracks generation
     if ! [ -f "tracks_${num_tracks}.tck" ]; then
-        tckgen -act 5tt_coreg_hsvs.mif -backtrack -seed_gmwmi gmwmSeed_coreg.mif -select ${num_tracks} wmfod_norm.mif tracks_${num_tracks}.tck -nthreads $cores
+        tckgen -act 5tt_coreg_hsvs.mif -backtrack -seed_gmwmi gmwmSeed_coreg.mif -select ${num_tracks} wmfod_norm_mc.mif tracks_${num_tracks}_mc.tck -nthreads $cores
         
         # Clean up and exit if user presses Ctrl->C
         if ! [ $? -eq 0 ]; then
@@ -319,15 +322,15 @@ for ses in "${ses_nums[@]}"; do
     # mrview ${sub_ses_name}_den_preproc_unbiased.mif -tractography.load smallerTracks_200k.tck
     if ! [ -f "sift2_${num_tracks}.txt" ]; then
         # tcksift -act 5tt_coreg.mif -term_number 100k tracks_${num_tracks}.tck wmfod_norm.mif sift2_${num_tracks}.tck -nthreads $cores
-        tcksift2 -act 5tt_coreg_hsvs.mif -out_mu sift2_mu.txt -out_coeffs sift2_coeffs.txt tracks_${num_tracks}.tck wmfod_norm.mif sift2_${num_tracks}.txt -nthreads $cores
-        tckedit tracks_${num_tracks}.tck -number 500k smallerTracts_500k.tck
+        tcksift2 -act 5tt_coreg_hsvs.mif -out_mu sift2_mu.txt -out_coeffs sift2_coeffs.txt tracks_${num_tracks}_mc.tck wmfod_norm_mc.mif sift2_${num_tracks}_mc.txt -nthreads $cores
+        tckedit tracks_${num_tracks}_mc.tck -number 500k smallerTracts_500k_mc.tck
     fi
             
     if ! [ $QC -eq 0 ]; then
-        mrview T1_FS_coreg.nii.gz –tractography.load smallerTracts_200k.tck &
+        mrview T1_FS_coreg.nii.gz –tractography.load smallerTracts_500k_mc.tck &
     fi
     
-    echo -e "${GREEN}${sessions_dir[$n]} ACT done.$NC"
+    echo -e "${GREEN}$sub_name/$ses ACT done.$NC"
 
 # ----------------- Connectome from freesurfer parcels -----------------------
  
@@ -353,7 +356,7 @@ for ses in "${ses_nums[@]}"; do
     fi
    
    
-    echo -e "${YELLOW}${BOLD}All done for ${sessions_dir[$n]}.$NC  $(date '+%Y-%m-%d %H:%M')" 
+    echo -e "${YELLOW}${BOLD}All done for $sub_name/$ses.$NC  $(date '+%Y-%m-%d %H:%M')" 
 
     cd $basedir
 done
