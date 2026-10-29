@@ -31,7 +31,7 @@ for ses in "${ses_nums[@]}"; do
         continue
     fi
     
-    if [[ ! -f "${dwi_path}/mrtrix3/mean_b0_preprocessed.nii.gz" ]]; then
+    if [[ ! -f "${dwi_path}/mrtrix3/mean_b0_preprocessed_mc.nii.gz" ]]; then
         echo "${dwi_path} run BATMAN first!"
         exit
     fi   
@@ -50,18 +50,18 @@ for ses in "${ses_nums[@]}"; do
     fi
 
     # Register DWI volume to AC-PC aligned volume       
-    if [[ ! -f "wmfod_norm_aligned.mif" ]]; then
-        mri_synthmorph register -m rigid -t dwi2aligned.lta -T dwi2aligned.inv.lta mean_b0_preprocessed.nii.gz T1_aligned_brain.nii.gz -j $threads
-        lta_convert --inlta dwi2aligned.lta --outitk dwi2aligned.itk.txt
-        transformconvert dwi2aligned.itk.txt itk_import dwi2aligned.matrix.txt -force
-        mrtransform wmfod_norm.mif -linear dwi2aligned.matrix.txt wmfod_norm_aligned.mif -reorient_fod yes -force
-        mrtransform mean_b0_preprocessed.mif -linear dwi2aligned.matrix.txt mean_b0_preprocessed_aligned.mif -force
+    if [[ ! -f "wmfod_norm_mc_aligned.mif" ]]; then
+        mri_synthmorph register -m rigid -t dwi_mc2aligned.lta -T dwi_mc2aligned.inv.lta mean_b0_preprocessed_mc.nii.gz T1_aligned_brain.nii.gz -j $threads
+        lta_convert --inlta dwi_mc2aligned.lta --outitk dwi_mc2aligned.itk.txt
+        transformconvert dwi_mc2aligned.itk.txt itk_import dwi_mc2aligned.matrix.txt -force
+        mrtransform wmfod_norm_mc.mif -linear dwi_mc2aligned.matrix.txt wmfod_norm_mc_aligned.mif -reorient_fod yes -force
+        mrtransform mean_b0_preprocessed_mc.mif -linear dwi_mc2aligned.matrix.txt mean_b0_preprocessed_mc_aligned.mif -force
     fi
     
-    if [[ ! -f "FA_aligned.nii.gz" ]]; then
-        mrtransform FA.mif -linear dwi2aligned.matrix.txt FA_aligned.nii.gz -force
-        mrtransform AD.mif -linear dwi2aligned.matrix.txt AD_aligned.nii.gz -force
-        mrtransform RD.mif -linear dwi2aligned.matrix.txt RD_aligned.nii.gz -force
+    if [[ ! -f "${sub_name}_${ses}_FA_mc_aligned.nii.gz" ]]; then
+        mrtransform ${sub_name}_${ses}_FA_mc.mif -linear dwi_mc2aligned.matrix.txt ${sub_name}_${ses}_FA_mc_aligned.nii.gz -force
+        mrtransform ${sub_name}_${ses}_AD_mc.mif -linear dwi_mc2aligned.matrix.txt ${sub_name}_${ses}_AD_mc_aligned.nii.gz -force
+        mrtransform ${sub_name}_${ses}_RD_mc.mif -linear dwi_mc2aligned.matrix.txt ${sub_name}_${ses}_RD_mc_aligned.nii.gz -force
     fi
         
     # Register freesurfer volume to AC-PC aligned
@@ -73,11 +73,11 @@ for ses in "${ses_nums[@]}"; do
     fi
 
     # Tracks generation
-    tracks_name="tracks_${num_tracks}_aligned.tck"
+    tracks_name="tracks_${num_tracks}_mc_aligned.tck"
     if [[ ! -f $tracks_name ]]; then
         5tt2gmwmi 5tt_hsvs_aligned.mif gmwmSeed_aligned.mif -force
         tckgen -act 5tt_hsvs_aligned.mif -backtrack -seed_gmwmi gmwmSeed_aligned.mif -select ${num_tracks} \
-               wmfod_norm_aligned.mif $tracks_name -cutoff 0.08 -nthreads $threads
+               wmfod_norm_mc_aligned.mif $tracks_name -cutoff 0.08 -nthreads $threads
                #-crop_at_gmwmi
         
         # Clean up and exit if user presses Ctrl->C
@@ -85,11 +85,11 @@ for ses in "${ses_nums[@]}"; do
             rm $tracks_name
             exit 1
         fi
-        tckedit $tracks_name -number 500k smallerTracts_500k_aligned.tck
+        tckedit $tracks_name -number 500k smallerTracts_500k_mc_aligned.tck
     fi
 
-    if [[ ! -f "sift2_${num_tracks}_aligned.txt" ]]; then
-        tcksift2 -act 5tt_hsvs_aligned.mif $tracks_name wmfod_norm_aligned.mif sift2_${num_tracks}_aligned.txt -nthreads $threads
+    if [[ ! -f "sift2_${num_tracks}_mc_aligned.txt" ]]; then
+        tcksift2 -act 5tt_hsvs_aligned.mif $tracks_name wmfod_norm_mc_aligned.mif sift2_${num_tracks}_mc_aligned.txt -nthreads $threads
     fi
     cd $basedir
 done
