@@ -31,7 +31,7 @@ for ses in "${ses_nums[@]}"; do
     
     if [[ ! -f "${dwi_path}/mrtrix3/mean_b0_preprocessed_mc.nii.gz" ]]; then
         echo "${dwi_path} run BATMAN first!"
-        exit
+        continue
     fi   
 
     T1_aligned=$(find $data_path/$sub_name -name "*_acpc-T1w.nii*" | head -n 1)
