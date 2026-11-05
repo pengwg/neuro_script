@@ -51,6 +51,7 @@ NC='\033[0m'
 BOLD='\033[1m'
 
 sub_nums=(004 006 008 010 011 016 017 018 019 020 021 025 026 028 030)
+sub_nums=(031)
 ses_nums=(ses-00 ses-01 ses-07 ses-30)
 
 for num in "${sub_nums[@]}"; do

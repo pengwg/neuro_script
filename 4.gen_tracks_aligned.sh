@@ -9,8 +9,9 @@ threads=12
 rerun=0
 
 sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025 026 028 030)
+sub_nums=(0XX)
 ses_nums=(ses-00 ses-01 ses-07 ses-30)
-
+ses_nums=(ses-157 ses-003 ses-004)
 YELLOW='\033[0;33m'
 GREEN='\033[0;32m'
 NC='\033[0m'
