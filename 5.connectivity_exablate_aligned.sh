@@ -40,9 +40,14 @@ for num in "${sub_nums[@]}"; do
 		matlab -batch "gen_parcels_nmorph('$treat_path/nmorphMS_aligned.nii.gz', '')"
 	fi
 
+    if [[ ! -f "$treat_path/ALIC_L_aligned.nii" ]] || (( rerun )); then
+		mri_synthmorph apply -m nearest $treat_path/mni_warp2aligned.nii.gz template/rni-dwiAtlas.nii.gz $treat_path/rni-dwiAtlas_aligned.nii.gz
+		matlab -batch "gen_ALIC_masks('$treat_path/rni-dwiAtlas_aligned.nii.gz')"
+	fi
+	
 	mask_L="$treat_path/exablate_mask_L"
 	mask_R="$treat_path/exablate_mask_R"
-
+	
 	if [[ ! -f "$mask_L.nii.gz" ]] || (( rerun )); then
 		echo "Call matlab Exablate mask gen script..."
 		matlab -batch "gen_exablate_masks('sub-RCT-$num', '$T1_BL')"
@@ -57,7 +62,10 @@ for num in "${sub_nums[@]}"; do
 		gzip -k ${mask_L}_aligned.nii
 		gzip -k ${mask_R}_aligned.nii
 	fi
-		
+	
+	mask_L="$treat_path/ALIC_L"
+	mask_R="$treat_path/ALIC_R"
+	
 	for ses in "${ses_nums[@]}"; do
 		dwi_path=$data_path/$sub_name/$ses/dwi
         	if [[ ! -f "$dwi_path/mrtrix3/tracks_10M_mc_aligned.tck" ]]; then
@@ -68,9 +76,6 @@ for num in "${sub_nums[@]}"; do
 		printf "\n${YELLOW}Entering ${dwi_path} ...$NC\n"
 		out_path=${dwi_path}/../connectivity_exablate_aligned
 		mkdir -p $out_path    
-		
-		weights_tmp="$out_path/weights_tmp.txt"
-		tracks_tmp="$out_path/tracks_tmp.tck"
 		
 		if [[ ! -f "$out_path/tracks_L_all_mc.tck" ]] || (( rerun )); then
             tckedit $dwi_path/mrtrix3/tracks_10M_mc_aligned.tck $out_path/tracks_L_all_mc.tck \
@@ -84,11 +89,13 @@ for num in "${sub_nums[@]}"; do
 		N=({1..17})
 		for n in "${N[@]}"; do
 			include_spec="$treat_path/include_nmorph_L$n.nii"
-			tracks_file="$out_path/through_LEx2L${n}_mc.tck"
-			weights_file="$out_path/through_LEx2L${n}_weights_mc.txt"
+			tracks_file="$out_path/through_LALIC2L${n}_mc.tck"
+			weights_file="$out_path/through_LALIC2L${n}_weights_mc.txt"
 			
-			if [[ ! -f "$tracks_file" ]] || (( rerun )); then
-			    echo "Generate $tracks_file ..."
+			weights_tmp="$out_path/ep_L${n}_weights_mc.txt"
+		    tracks_tmp="$out_path/ep_L${n}_mc.tck"
+		    
+			if [[ ! -f "$tracks_tmp" ]] || (( rerun )); then   		
 				tckedit_cmd="tckedit $out_path/tracks_L_all_mc.tck $tracks_tmp \
 					-include $include_spec \
 					-ends_only \
@@ -97,8 +104,11 @@ for num in "${sub_nums[@]}"; do
 					-nthreads $threads -force"
 
 				$tckedit_cmd
-			    
+			fi
+			
+			if [[ ! -f "$tracks_file" ]] || (( rerun )); then
 			    if [ -s $weights_tmp ]; then
+			    		echo "Generate $tracks_file ..."
 				    tckedit_cmd="tckedit $tracks_tmp $tracks_file \
 					    -include ${mask_L}_aligned.nii \
 					    -tck_weights_in $weights_tmp \
@@ -125,11 +135,13 @@ for num in "${sub_nums[@]}"; do
         
 		for n in "${N[@]}"; do
 			include_spec="$treat_path/include_nmorph_R$n.nii"
-			tracks_file="$out_path/through_REx2R${n}_mc.tck"
-			weights_file="$out_path/through_REx2R${n}_weights_mc.txt"
+			tracks_file="$out_path/through_RALIC2R${n}_mc.tck"
+			weights_file="$out_path/through_RALIC2R${n}_weights_mc.txt"
 			
-			if [[ ! -f "$tracks_file" ]] || (( rerun )); then
-			    echo "Generate $tracks_file ..."
+			weights_tmp="$out_path/ep_R${n}_weights_mc.txt"
+		    tracks_tmp="$out_path/ep_R${n}_mc.tck"
+			
+			if [[ ! -f "$tracks_tmp" ]] || (( rerun )); then  		    
 				tckedit_cmd="tckedit $out_path/tracks_R_all_mc.tck $tracks_tmp \
 					-include $include_spec \
 					-ends_only \
@@ -138,8 +150,11 @@ for num in "${sub_nums[@]}"; do
 					-nthreads $threads -force"
 			
 				$tckedit_cmd
-			    
+			fi
+			
+			if [[ ! -f "$tracks_file" ]] || (( rerun )); then	
 			    if [ -s $weights_tmp ]; then
+			        echo "Generate $tracks_file ..."
 				    tckedit_cmd="tckedit $tracks_tmp $tracks_file \
 					    -include ${mask_R}_aligned.nii \
 					    -tck_weights_in $weights_tmp \
