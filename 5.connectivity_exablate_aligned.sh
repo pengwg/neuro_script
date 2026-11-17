@@ -69,9 +69,6 @@ for num in "${sub_nums[@]}"; do
 		out_path=${dwi_path}/../connectivity_exablate_aligned
 		mkdir -p $out_path    
 		
-		weights_tmp="$out_path/weights_tmp.txt"
-		tracks_tmp="$out_path/tracks_tmp.tck"
-		
 		if [[ ! -f "$out_path/tracks_L_all_mc.tck" ]] || (( rerun )); then
             tckedit $dwi_path/mrtrix3/tracks_10M_mc_aligned.tck $out_path/tracks_L_all_mc.tck \
                     -include $treat_path/include_nmorph_L_all.nii.gz \
@@ -87,8 +84,10 @@ for num in "${sub_nums[@]}"; do
 			tracks_file="$out_path/through_LEx2L${n}_mc.tck"
 			weights_file="$out_path/through_LEx2L${n}_weights_mc.txt"
 			
-			if [[ ! -f "$tracks_file" ]] || (( rerun )); then
-			    echo "Generate $tracks_file ..."
+			weights_tmp="$out_path/ep_L${n}_weights_mc.txt"
+		    tracks_tmp="$out_path/ep_L${n}_mc.tck"
+		    
+			if [[ ! -f "$tracks_file" ]] || (( rerun )); then   		
 				tckedit_cmd="tckedit $out_path/tracks_L_all_mc.tck $tracks_tmp \
 					-include $include_spec \
 					-ends_only \
@@ -97,8 +96,9 @@ for num in "${sub_nums[@]}"; do
 					-nthreads $threads -force"
 
 				$tckedit_cmd
-			    
+			
 			    if [ -s $weights_tmp ]; then
+			    		echo "Generate $tracks_file ..."
 				    tckedit_cmd="tckedit $tracks_tmp $tracks_file \
 					    -include ${mask_L}_aligned.nii \
 					    -tck_weights_in $weights_tmp \
@@ -128,8 +128,10 @@ for num in "${sub_nums[@]}"; do
 			tracks_file="$out_path/through_REx2R${n}_mc.tck"
 			weights_file="$out_path/through_REx2R${n}_weights_mc.txt"
 			
-			if [[ ! -f "$tracks_file" ]] || (( rerun )); then
-			    echo "Generate $tracks_file ..."
+			weights_tmp="$out_path/ep_R${n}_weights_mc.txt"
+		    tracks_tmp="$out_path/ep_R${n}_mc.tck"
+			
+			if [[ ! -f "$tracks_file" ]] || (( rerun )); then  		    
 				tckedit_cmd="tckedit $out_path/tracks_R_all_mc.tck $tracks_tmp \
 					-include $include_spec \
 					-ends_only \
@@ -138,8 +140,9 @@ for num in "${sub_nums[@]}"; do
 					-nthreads $threads -force"
 			
 				$tckedit_cmd
-			    
+				
 			    if [ -s $weights_tmp ]; then
+			        echo "Generate $tracks_file ..."
 				    tckedit_cmd="tckedit $tracks_tmp $tracks_file \
 					    -include ${mask_R}_aligned.nii \
 					    -tck_weights_in $weights_tmp \
