@@ -1,4 +1,4 @@
-function gen_parcels_nmorph(label_file, mask_file)
+function gen_parcels_nmorph(atlas_file, mask_file)
 
 brainRegions = {"MFC"; % VMPFC
                 ["MOrG", "GRe"]; % Medial OFC
@@ -21,29 +21,29 @@ brainRegions = {"MFC"; % VMPFC
 
 [LOIsL, LOIsR] = labels_of_interest(brainRegions);
 
-label_info = niftiinfo(label_file);
-label_vol = niftiread(label_info);
-out_path = fileparts(label_file);
+atlas_info = niftiinfo(atlas_file);
+atlas_vol = niftiread(atlas_info);
+out_path = fileparts(atlas_file);
 
-roi_mask = zeros(size(label_vol), 'like', label_vol);
-roi_mask_all = zeros(size(label_vol), 'like', label_vol);
+roi_mask = zeros(size(atlas_vol), 'like', atlas_vol);
+roi_mask_all = zeros(size(atlas_vol), 'like', atlas_vol);
 
 for k = 1 : length(LOIsL)
     roi_mask(:) = 0;
-    roi_mask(ismember(label_vol, LOIsL{k})) = 1;
-    roi_mask_all(ismember(label_vol, LOIsL{k})) = 1;
-    niftiwrite(roi_mask, string(out_path)+"/include_nmorph_L"+k, label_info, 'Compressed', false);
+    roi_mask(ismember(atlas_vol, LOIsL{k})) = 1;
+    roi_mask_all(ismember(atlas_vol, LOIsL{k})) = 1;
+    niftiwrite(roi_mask, string(out_path)+"/include_nmorph_L"+k, atlas_info, 'Compressed', false);
 end
-niftiwrite(roi_mask_all, string(out_path)+"/include_nmorph_L_all", label_info, 'Compressed', true);
+niftiwrite(roi_mask_all, string(out_path)+"/include_nmorph_L_all", atlas_info, 'Compressed', true);
 
 roi_mask_all(:) = 0;
 for k = 1 : length(LOIsR)
     roi_mask(:) = 0;
-    roi_mask(ismember(label_vol, LOIsR{k})) = 1;
-    roi_mask_all(ismember(label_vol, LOIsR{k})) = 1;
-    niftiwrite(roi_mask, string(out_path)+"/include_nmorph_R"+k, label_info, 'Compressed', false);
+    roi_mask(ismember(atlas_vol, LOIsR{k})) = 1;
+    roi_mask_all(ismember(atlas_vol, LOIsR{k})) = 1;
+    niftiwrite(roi_mask, string(out_path)+"/include_nmorph_R"+k, atlas_info, 'Compressed', false);
 end
-niftiwrite(roi_mask_all, string(out_path)+"/include_nmorph_R_all", label_info, 'Compressed', true);
+niftiwrite(roi_mask_all, string(out_path)+"/include_nmorph_R_all", atlas_info, 'Compressed', true);
 
 if ~isempty(mask_file)
     split_bilateral_mask(mask_file)
@@ -53,7 +53,7 @@ end
 %%
 function [LOIsL, LOIsR] = labels_of_interest(brainRegions)
 
-T = readtable("nmorph4mrtrix.csv");
+T = readtable("template/nmorph4mrtrix.csv");
 labels = T.Var1;
 names = string(T.Var3);
 LOIsL = {};
