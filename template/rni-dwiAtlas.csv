@@ -1,0 +1,194 @@
+Index,Abbr,SourceName,Source,SourceIdx
+1,L_CommAnt,L_anterior_commissure,NextBrain,51
+2,R_CommAnt,R_anterior_commissure,NextBrain,52
+3,L_CommPost,L_posterior_commissure,NextBrain,335
+4,R_CommPost,R_posterior_commissure,NextBrain,336
+5,B_CblmPedMid,Middle cerebellar peduncle,JHU-DTI81,1
+6,B_PontCross,Pontine crossing tract,JHU-DTI81,2
+7,B_CorpCalGenu,Genu of corpus callosum,JHU-DTI81,3
+8,B_CorpCalBody,Body of corpus callosum,JHU-DTI81,4
+9,B_CoprCalSplen,Splenium of corpus callosum,JHU-DTI81,5
+10,B_Fornix,Fornix,JHU-DTI81,6
+11,L_CortSpinal,Corticospinal tract L,JHU-DTI81,8
+12,R_CortSpinal,Corticospinal tract R,JHU-DTI81,7
+13,L_LemnMed,Medial lemniscus L,JHU-DTI81,10
+14,R_LemnMed,Medial lemniscus R,JHU-DTI81,9
+15,L_CblmPedInf,Inferior cerebellar peduncle L,JHU-DTI81,12
+16,R_CblmPedInf,Inferior cerebellar peduncle R,JHU-DTI81,11
+17,L_CblmPedSup,Superior cerebellar peduncle L,JHU-DTI81,14
+18,R_CblmPedSup,Superior cerebellar peduncle R,JHU-DTI81,13
+19,L_CerebralPed,Cerebral peduncle L,JHU-DTI81,16
+20,R_CerebralPed,Cerebral peduncle R,JHU-DTI81,15
+21,L_IntCapAntLimb,Anterior limb of internal capsule L,JHU-DTI81,18
+22,R_IntCapAntLimb,Anterior limb of internal capsule R,JHU-DTI81,17
+23,L_IntCapPostLimb,Posterior limb of internal capsule L,JHU-DTI81,20
+24,R_IntCapPostLimb,Posterior limb of internal capsule R,JHU-DTI81,19
+25,L_IntCapRetro,Retrolenticular part of internal capsule L,JHU-DTI81,22
+26,R_IntCapRetro,Retrolenticular part of internal capsule R,JHU-DTI81,21
+27,L_CoroRadAnt,Anterior corona radiata L,JHU-DTI81,24
+28,R_CoroRadAnt,Anterior corona radiata R,JHU-DTI81,23
+29,L_CoroRadSup,Superior corona radiata L,JHU-DTI81,26
+30,R_CoroRadSup,Superior corona radiata R,JHU-DTI81,25
+31,L_CoroRadPost,Posterior corona radiata L,JHU-DTI81,28
+32,R_CoroRadPost,Posterior corona radiata R,JHU-DTI81,27
+33,L_ThalRadPost,Posterior thalamic radiation L,JHU-DTI81,30
+34,R_ThalRadPost,Posterior thalamic radiation R,JHU-DTI81,29
+35,L_SagStratum,Sagittal stratum L,JHU-DTI81,32
+36,R_SagStratum,Sagittal stratum R,JHU-DTI81,31
+37,L_ExtCap,External capsule L,JHU-DTI81,34
+38,R_ExtCap,External capsule R,JHU-DTI81,33
+39,L_CingGyWM,Cingulum (cingulate gyrus) L,JHU-DTI81,36
+40,R_CingGyWM,Cingulum (cingulate gyrus) R,JHU-DTI81,35
+41,L_CingHpWM,Cingulum (hippocampus) L,JHU-DTI81,38
+42,R_CingHpWM,Cingulum (hippocampus) R,JHU-DTI81,37
+43,L_FornixStria,Fornix (cres)/Stria terminalis L,JHU-DTI81,40
+44,R_FornixStria,Fornix (cres)/Stria terminalis R,JHU-DTI81,39
+45,L_FascSupLong,Superior longitudinal fasciculus L,JHU-DTI81,42
+46,R_FascSupLong,Superior longitudinal fasciculus R,JHU-DTI81,41
+47,L_FascSupFrntOcc,Superior fronto-occipital fasciculus L,JHU-DTI81,44
+48,R_FascSupFrntOcc,Superior fronto-occipital fasciculus R,JHU-DTI81,43
+49,L_FascUncin,Uncinate fasciculus L,JHU-DTI81,46
+50,R_FascUncin,Uncinate fasciculus R,JHU-DTI81,45
+51,L_Tapetum,Tapetum L,JHU-DTI81,48
+52,R_Tapetum,Tapetum R,JHU-DTI81,47
+53,L_NAc,L_core_of_nucleus_accumbens,NextBrain,27
+54,R_NAc,R_core_of_nucleus_accumbens,NextBrain,28
+55,L_VP,L_ventral_pallidus,NextBrain,45
+56,R_VP,R_ventral_pallidus,NextBrain,46
+57,L_GPi,L_internal_segment_of_globus_pallidus,NextBrain,85
+58,R_GPi,R_internal_segment_of_globus_pallidus,NextBrain,86
+59,L_GPe,L_external_segment_of_globus_pallidus,NextBrain,43
+60,R_GPe,R_external_segment_of_globus_pallidus,NextBrain,44
+61,L_BNST,L_bed_nucleus_of_stria_terminalis,NextBrain,39
+62,R_BNST,R_bed_nucleus_of_stria_terminalis,NextBrain,40
+63,L_AmygAll,L_amygdaloid_complex,NextBrain,91
+63,L_AmygAll,L_anterior_amygdaloid_area,NextBrain,93
+63,L_AmygAll,L_basolateral_nucleus_(basal_nucleus),NextBrain,95
+63,L_AmygAll,L_ventral_division_of_basomedial_nucleus,NextBrain,97
+64,R_AmygAll,R_amygdaloid_complex,NextBrain,92
+64,R_AmygAll,R_anterior_amygdaloid_area,NextBrain,94
+64,R_AmygAll,R_basolateral_nucleus_(basal_nucleus),NextBrain,96
+64,R_AmygAll,R_ventral_division_of_basomedial_nucleus,NextBrain,98
+65,L_SubInnom,L_substantia_innominata,NextBrain,49
+66,R_SubInnom,R_substantia_innominata,NextBrain,50
+67,L_AmyStrArea,L_amygdalostriatal_transition_area,NextBrain,169
+68,R_AmyStrArea,R_amygdalostriatal_transition_area,NextBrain,170
+69,L_SNVTA,L_substantia_nigra__reticular_part,NextBrain,183
+69,L_SNVTA,L_substantia_nigra__compact_part,NextBrain,225
+69,L_SNVTA,L_ventral_tegmental_area,NextBrain,315
+70,R_SNVTA,R_substantia_nigra__reticular_part,NextBrain,184
+70,R_SNVTA,R_substantia_nigra__compact_part,NextBrain,226
+70,R_SNVTA,R_ventral_tegmental_area,NextBrain,316
+71,L_Caud,Left Caudate,Neuromorphometrics,37
+72,R_Caud,Right Caudate,Neuromorphometrics,36
+73,L_Putam,Left Putamen,Neuromorphometrics,58
+74,R_Putam,Right Putamen,Neuromorphometrics,57
+75,L_Hipp,Left Hippocampus,Neuromorphometrics,48
+76,R_Hipp,Right Hippocampus,Neuromorphometrics,47
+77,L_Thalam,Left Thalamus Proper,Neuromorphometrics,60
+78,R_Thalam,Right Thalamus Proper,Neuromorphometrics,59
+79,L_BasalFB,Right Basal Forebrain,Neuromorphometrics,76
+80,R_BasalFB,Left Basal Forebrain,Neuromorphometrics,75
+81,L_Subcallosal,Left SCA subcallosal area,Neuromorphometrics,187
+82,R_Subcallosal,Right SCA subcallosal area,Neuromorphometrics,186
+83,L_CingAnt,Left ACgG anterior cingulate gyrus,Neuromorphometrics,101
+84,R_CingAnt,Right ACgG anterior cingulate gyrus,Neuromorphometrics,100
+85,L_CingMid,Left MCgG middle cingulate gyrus,Neuromorphometrics,139
+86,R_CingMid,Right MCgG middle cingulate gyrus,Neuromorphometrics,138
+87,L_CingPos,Left PCgG posterior cingulate gyrus,Neuromorphometrics,167
+88,R_CingPos,Right PCgG posterior cingulate gyrus,Neuromorphometrics,166
+89,L_InsulaAnt,Left AIns anterior insula,Neuromorphometrics,103
+90,R_InsulaAnt,Right AIns anterior insula,Neuromorphometrics,102
+91,L_InsulaPos,Left PIns posterior insula,Neuromorphometrics,173
+92,R_InsulaPos,Right PIns posterior insula,Neuromorphometrics,172
+93,L_GyRect,Left GRe gyrus rectus,Neuromorphometrics,125
+94,R_GyRect,Right GRe gyrus rectus,Neuromorphometrics,124
+95,L_OFCAnt,Left AOrG anterior orbital gyrus,Neuromorphometrics,105
+96,R_OFCAnt,Right AOrG anterior orbital gyrus,Neuromorphometrics,104
+97,L_OFCLat,Left LOrG lateral orbital gyrus,Neuromorphometrics,137
+98,R_OFCLat,Right LOrG lateral orbital gyrus,Neuromorphometrics,136
+99,L_OFCMed,Left MOrG medial orbital gyrus,Neuromorphometrics,147
+100,R_OFCMed,Right MOrG medial orbital gyrus,Neuromorphometrics,146
+101,L_OFCPos,Left POrG posterior orbital gyrus,Neuromorphometrics,179
+102,R_OFCPos,Right POrG posterior orbital gyrus,Neuromorphometrics,178
+103,L_FrontPole,Left FRP frontal pole,Neuromorphometrics,121
+104,R_FrontPole,Right FRP frontal pole,Neuromorphometrics,120
+105,L_FGMed,Left MFC medial frontal cortex,Neuromorphometrics,141
+106,R_FGMed,Right MFC medial frontal cortex,Neuromorphometrics,140
+107,L_FGInfOperc,Left OpIFG opercular part of the inferior frontal gyrus,Neuromorphometrics,163
+108,R_FGInfOperc,Right OpIFG opercular part of the inferior frontal gyrus,Neuromorphometrics,162
+109,L_FGInfOrbit,Left OrIFG orbital part of the inferior frontal gyrus,Neuromorphometrics,165
+110,R_FGInfOrbit,Right OrIFG orbital part of the inferior frontal gyrus,Neuromorphometrics,164
+111,L_FGInfTrian,Left TrIFG triangular part of the inferior frontal gyrus,Neuromorphometrics,205
+112,R_FGInfTrian,Right TrIFG triangular part of the inferior frontal gyrus,Neuromorphometrics,204
+113,L_FGMid,Left MFG middle frontal gyrus,Neuromorphometrics,143
+114,R_FGMid,Right MFG middle frontal gyrus,Neuromorphometrics,142
+115,L_FGSup,Left SFG superior frontal gyrus,Neuromorphometrics,191
+116,R_FGSup,Right SFG superior frontal gyrus,Neuromorphometrics,190
+117,L_FGSupMed,Left MSFG superior frontal gyrus medial segment,Neuromorphometrics,153
+118,R_FGSupMed,Right MSFG superior frontal gyrus medial segment,Neuromorphometrics,152
+119,L_PreCent,Left PrG precentral gyrus,Neuromorphometrics,183
+120,R_PreCent,Right PrG precentral gyrus,Neuromorphometrics,182
+121,L_PreCentMed,Left MPrG precentral gyrus medial segment,Neuromorphometrics,151
+122,R_PreCentMed,Right MPrG precentral gyrus medial segment,Neuromorphometrics,150
+123,L_PostCent,Left PoG postcentral gyrus,Neuromorphometrics,177
+124,R_PostCent,Right PoG postcentral gyrus,Neuromorphometrics,176
+125,L_PostCentMed,Left MPoG postcentral gyrus medial segment,Neuromorphometrics,149
+126,R_PostCentMed,Right MPoG postcentral gyrus medial segment,Neuromorphometrics,148
+127,L_SuppMotorArea,Left SMC supplementary motor cortex,Neuromorphometrics,193
+128,R_SuppMotorArea,Right SMC supplementary motor cortex,Neuromorphometrics,192
+129,L_PLSup,Left SPL superior parietal lobule,Neuromorphometrics,199
+130,R_PLSup,Right SPL superior parietal lobule,Neuromorphometrics,198
+131,L_PLAngular,Left AnG angular gyrus,Neuromorphometrics,107
+132,R_PLAngular,Right AnG angular gyrus,Neuromorphometrics,106
+133,L_PLSupramar,Left SMG supramarginal gyrus,Neuromorphometrics,195
+134,R_PLSupramar,Right SMG supramarginal gyrus,Neuromorphometrics,194
+135,L_TempPole,Left TMP temporal pole,Neuromorphometrics,203
+136,R_TempPole,Right TMP temporal pole,Neuromorphometrics,202
+137,L_TGInf,Left ITG inferior temporal gyrus,Neuromorphometrics,133
+138,R_TGInf,Right ITG inferior temporal gyrus,Neuromorphometrics,132
+139,L_TGMid,Left MTG middle temporal gyrus,Neuromorphometrics,155
+140,R_TGMid,Right MTG middle temporal gyrus,Neuromorphometrics,154
+141,L_TGSup,Left STG superior temporal gyrus,Neuromorphometrics,201
+142,R_TGSup,Right STG superior temporal gyrus,Neuromorphometrics,200
+143,L_TGTransv,Left TTG transverse temporal gyrus,Neuromorphometrics,207
+144,R_TGTransv,Right TTG transverse temporal gyrus,Neuromorphometrics,206
+145,L_Precuneus,Left PCu precuneus,Neuromorphometrics,169
+146,R_Precuneus,Right PCu precuneus,Neuromorphometrics,168
+147,L_Cuneus,Left Cun cuneus,Neuromorphometrics,115
+148,R_Cuneus,Right Cun cuneus,Neuromorphometrics,114
+149,L_Calcrn,Left Calc calcarine cortex,Neuromorphometrics,109
+150,R_Calcrn,Right Calc calcarine cortex,Neuromorphometrics,108
+151,L_OccInf,Left IOG inferior occipital gyrus,Neuromorphometrics,129
+152,R_OccInf,Right IOG inferior occipital gyrus,Neuromorphometrics,128
+153,L_OccMid,Left MOG middle occipital gyrus,Neuromorphometrics,145
+154,R_OccMid,Right MOG middle occipital gyrus,Neuromorphometrics,144
+155,L_OccPole,Left OCP occipital pole,Neuromorphometrics,157
+156,R_OccPole,Right OCP occipital pole,Neuromorphometrics,156
+157,L_OccSup,Left SOG superior occipital gyrus,Neuromorphometrics,197
+158,R_OccSup,Right SOG superior occipital gyrus,Neuromorphometrics,196
+159,L_Lingual,Left LiG lingual gyrus,Neuromorphometrics,135
+160,R_Lingual,Right LiG lingual gyrus,Neuromorphometrics,134
+161,L_Fusif,Left FuG fusiform gyrus,Neuromorphometrics,123
+162,R_Fusif,Right FuG fusiform gyrus,Neuromorphometrics,122
+163,L_FusifOcc,Left OFuG occipital fusiform gyrus,Neuromorphometrics,161
+164,R_FusifOcc,Right OFuG occipital fusiform gyrus,Neuromorphometrics,160
+165,L_Entorh,Left Ent entorhinal area,Neuromorphometrics,117
+166,R_Entorh,Right Ent entorhinal area,Neuromorphometrics,116
+167,L_Parahipp,Left PHG parahippocampal gyrus,Neuromorphometrics,171
+168,R_Parahipp,Right PHG parahippocampal gyrus,Neuromorphometrics,170
+169,L_OperCent,Left CO central operculum,Neuromorphometrics,113
+170,R_OperCent,Right CO central operculum,Neuromorphometrics,112
+171,L_OperFront,Left FO frontal operculum,Neuromorphometrics,119
+172,R_OperFront,Right FO frontal operculum,Neuromorphometrics,118
+173,L_OperPariet,Left PO parietal operculum,Neuromorphometrics,175
+174,R_OperPariet,Right PO parietal operculum,Neuromorphometrics,174
+175,L_PlanumPolar,Left PP planum polare,Neuromorphometrics,181
+176,R_PlanumPolar,Right PP planum polare,Neuromorphometrics,180
+177,L_PlanumTemp,Left PT planum temporale,Neuromorphometrics,185
+178,R_PlanumTemp,Right PT planum temporale,Neuromorphometrics,184
+179,L_CblmExt,Left Cerebellum Exterior,Neuromorphometrics,39
+180,R_CblmExt,Right Cerebellum Exterior,Neuromorphometrics,38
+181,B_CblmVm0105,Cerebellar Vermal Lobules I-V,Neuromorphometrics,71
+182,B_CblmVm0607,Cerebellar Vermal Lobules VI-VII,Neuromorphometrics,72
+183,B_CblmVm0810,Cerebellar Vermal Lobules VIII-X,Neuromorphometrics,73
