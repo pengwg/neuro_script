@@ -55,7 +55,7 @@ end
 %%
 function [LOIsL, LOIsR] = labels_of_interest(brainRegions)
 
-T = readtable("../nmorph4mrtrix.csv");
+T = readtable("../template/nmorph4mrtrix.csv");
 labels = T.Var1;
 names = string(T.Var3);
 LOIsL = {};

@@ -5,7 +5,7 @@ data_path=/mnt/evo/FUS-NV
 threads=12
 rerun=0
 
-sub_nums=(030)
+sub_nums=(032)
 ses_nums=(ses-00)
 
 YELLOW='\033[0;33m'
@@ -45,8 +45,8 @@ for ses in "${ses_nums[@]}"; do
     printf "\n${YELLOW}Entering ${out_path} ...$NC\n"   
     
     #--------------------------------------------------------
-    tracks_in="tracks_10M_aligned.tck"
-    weights_in="sift2_10M_aligned.txt"
+    tracks_in="tracks_10M_mc_aligned.tck"
+    weights_in="sift2_10M_mc_aligned.txt"
     
         weights_out="$out_path/ROIs_sift2_L_all.txt"
         tracks_out="$out_path/ROIs_sift2_L_all.tck"   
