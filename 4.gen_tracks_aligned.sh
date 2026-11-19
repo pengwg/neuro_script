@@ -91,6 +91,24 @@ for ses in "${ses_nums[@]}"; do
     if [[ ! -f "sift2_${num_tracks}_mc_aligned.txt" ]]; then
         tcksift2 -act 5tt_hsvs_aligned.mif $tracks_name wmfod_norm_mc_aligned.mif sift2_${num_tracks}_mc_aligned.txt -nthreads $threads
     fi
+
+# ---------------------------------- Connectome ----------------------------------------
+    if [[ ! -f "fs_parcels_aligned.nii.gz" ]]; then
+        mrtransform aparc+aseg.nii.gz -linear FS2aligned.matrix.txt aparc+aseg_aligned.nii.gz -force
+        labelconvert aparc+aseg_aligned.nii.gz \
+                $FREESURFER_HOME/FreeSurferColorLUT.txt \
+                $(dirname $(which mrview))/../share/mrtrix3/labelconvert/fs_default.txt \
+                fs_parcels_aligned.nii.gz -force
+    fi
+    
+    # Connectome with individual freesurfer atlas regions
+    if ! [ -f "${sub_name}_${ses}_connectome.csv" ]; then                 
+        tck2connectome -symmetric -zero_diagonal -scale_invnodevol \
+                       -tck_weights_in sift2_${num_tracks}_mc_aligned.txt $tracks_name fs_parcels_aligned.nii.gz \
+                       ${sub_name}_${ses}_connectome.csv \
+                       -out_assignment ${sub_name}_${ses}_connectome_assignments.csv
+    fi
+    
     cd $basedir
 done
 done
