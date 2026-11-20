@@ -138,7 +138,7 @@ for ses in "${ses_nums[@]}"; do
             rm ${sub_ses_name}_den_unr_sh.mif
             exit 1
         fi
-        mrconvert ${sub_ses_name}_den_unr.mif original_dwi.mif -export_grad_mrtrix $sub_dwi.b -force
+        mrinfo ${sub_ses_name}_den_unr.mif -export_grad_mrtrix $sub_dwi.b -force
         mssh2amp ${sub_ses_name}_den_unr_sh.mif $sub_dwi.b ${sub_ses_name}_den_unr_mc.mif -force
     fi
 
@@ -230,7 +230,7 @@ for ses in "${ses_nums[@]}"; do
     echo -e "${GREEN}$sub_name/$ses FOD done.$NC"
     
 # Run DTIFIT with weighted least squares
-    if ! [ -f "${sub_ses_name}_dti_V1.nii.gz" ]; then
+    if ! [ -f "${sub_ses_name}_dti_mc_V1.nii.gz" ]; then
         dtifit -k ${sub_ses_name}_den_unr_mc_preproc_unbiased.nii.gz \
                -o ${sub_ses_name}_dti_mc \
                -m ${sub_ses_name}_den_unr_mc_preproc_unbiased_mask.nii.gz \
