@@ -114,14 +114,7 @@ for ses in "${ses_nums[@]}"; do
             rm ${sub_ses_name}_den_unr.mif
             exit 1
         fi
-    fi
-
-# Compute b0 AP and PA
-    if ! [ -f b0_pair.mif ]; then
-        dwiextract ${sub_ses_name}_den_unr.mif - -bzero | mrmath - mean mean_b0_AP.mif -axis 3 -force
-        mrcat *acq-hardi_dir-pa_run*.mif -axis 3 - | mrmath - mean mean_b0_PA.mif -axis 3 -force
-        mrcat mean_b0_AP.mif mean_b0_PA.mif -axis 3 b0_pair.mif
-    fi    
+    fi 
     
     # Check 3 PAs alignment
     if ! [ $QC -eq 0 ]; then
@@ -140,13 +133,20 @@ for ses in "${ses_nums[@]}"; do
         fi
         mrinfo ${sub_ses_name}_den_unr.mif -export_grad_mrtrix $sub_dwi.b -force
         mssh2amp ${sub_ses_name}_den_unr_sh.mif $sub_dwi.b ${sub_ses_name}_den_unr_mc.mif -force
+        # cp ${sub_ses_name}_den_unr.mif ${sub_ses_name}_den_unr_mc.mif
     fi
 
-
+# Compute b0 AP and PA
+    if ! [ -f b0_pair.mif ]; then
+        dwiextract ${sub_ses_name}_den_unr_mc.mif - -bzero | mrmath - mean mean_b0_AP.mif -axis 3 -force
+        mrcat *acq-hardi_dir-pa_run*.mif -axis 3 - | mrmath - mean mean_b0_PA.mif -axis 3 -force
+        mrcat mean_b0_AP.mif mean_b0_PA.mif -axis 3 b0_pair.mif
+    fi   
+    
 # Wrapper for FSL's topup and eddy
     if ! [ -f "${sub_ses_name}_den_unr_mc_preproc.mif" ]; then
         dwifslpreproc ${sub_ses_name}_den_unr_mc.mif ${sub_ses_name}_den_unr_mc_preproc.mif -pe_dir AP -rpe_pair -se_epi b0_pair.mif -topup_options " --nthr="$cores -eddy_options " --slm=linear --data_is_shelled"
-        
+        # cp ${sub_ses_name}_den_unr_mc.mif ${sub_ses_name}_den_unr_mc_preproc.mif
         # Clean up and exit if user presses Ctrl->C
         if ! [ $? -eq 0 ]; then
             rm ${sub_ses_name}_den_unr_mc_preproc.mif
