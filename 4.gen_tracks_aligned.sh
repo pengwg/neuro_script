@@ -95,7 +95,7 @@ for ses in "${ses_nums[@]}"; do
             rm $tracks_name
             exit 1
         fi
-        tckedit $tracks_name -number 500k smallerTracts_500k_mc_aligned.tck
+        tckedit $tracks_name -number 500k smallerTracts_500k_mc_aligned.tck -force
     fi
 
     if [[ ! -f "sift2_${num_tracks}_mc_aligned.txt" ]]; then
