@@ -6,7 +6,7 @@ threads=12
 rerun0=0
 rerun1=1
 
-num_tracks=10M
+num_tracks=2M
 
 sub_nums=(001 005 006 010 011 012 013 015 016 018 021 022 023 025)
 ses_nums=(ses-1-00 ses-1-01 ses-1-07 ses-1-30 ses-1-90 ses-2-00 ses-2-01 ses-2-07 ses-2-30 ses-2-90)
@@ -114,6 +114,7 @@ for num in "${sub_nums[@]}"; do
 			    		echo "Generate $tracks_file ..."
 				    tckedit_cmd="tckedit $tracks_tmp $tracks_file \
 					    -include ${mask_L}_aligned.nii \
+					    -ends_only \
 					    -tck_weights_in $weights_tmp \
 					    -tck_weights_out $weights_file \
 					    -nthreads $threads -force"
@@ -160,6 +161,7 @@ for num in "${sub_nums[@]}"; do
 			        echo "Generate $tracks_file ..."
 				    tckedit_cmd="tckedit $tracks_tmp $tracks_file \
 					    -include ${mask_R}_aligned.nii \
+					    -ends_only \
 					    -tck_weights_in $weights_tmp \
 					    -tck_weights_out $weights_file \
 					    -nthreads $threads -force"
