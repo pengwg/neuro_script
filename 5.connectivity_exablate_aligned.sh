@@ -4,7 +4,8 @@ data_path=/mnt/evo/FUS-RCT
 
 threads=12
 rerun0=0
-rerun1=1
+rerun1=0
+rerun2=1
 
 num_tracks=2M
 
@@ -80,6 +81,20 @@ for num in "${sub_nums[@]}"; do
 		out_path=${dwi_path}/../connectivity_exablate_aligned
 		mkdir -p $out_path    
 		
+# Connectome with individual rni-dwiAtlas regions
+        if ! [ -f "$out_path/${sub_name}_${ses}_dwiAtlas_connectome.csv" ] || (( rerun2 )); then                 
+            tck2connectome -symmetric -zero_diagonal -scale_invnodevol -force \
+                    -tck_weights_in $dwi_path/mrtrix3/sift2_${num_tracks}_mc_aligned.txt \
+                    $dwi_path/mrtrix3/tracks_${num_tracks}_mc_aligned.tck \
+                    $treat_path/rni-dwiAtlas_aligned.nii.gz \
+                    $out_path/${sub_name}_${ses}_dwiAtlas_connectome.csv \
+                    -out_assignment $out_path/${sub_name}_${ses}_dwiAtlas_connectome_assignments.csv
+        fi
+                
+        	if ! [ $? -eq 0 ]; then
+			exit 1
+		fi
+		
 		if [[ ! -f "$out_path/tracks_L_all_mc.tck" ]] || (( rerun1 )); then
             tckedit $dwi_path/mrtrix3/tracks_${num_tracks}_mc_aligned.tck $out_path/tracks_L_all_mc.tck \
                     -include $treat_path/include_nmorph_L_all.nii.gz \
@@ -136,7 +151,7 @@ for num in "${sub_nums[@]}"; do
                     -tck_weights_out $out_path/sift2_R_all_mc.txt \
                     -nthreads $threads -force
         fi
-        
+			
 		for n in "${N[@]}"; do
 			include_spec="$treat_path/include_nmorph_R$n.nii"
 			tracks_file="$out_path/through_RALIC2R${n}_mc.tck"
