@@ -8,8 +8,7 @@ num_tracks=10M
 threads=12
 rerun=0
 
-sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025 026 028 030)
-sub_nums=(032)
+sub_nums=(001 002 005 006 009 010 011 012 013 014 015 016 018 020 021 022 023 025 026 028 030 032 034)
 ses_nums=(ses-00 ses-01 ses-07 ses-30)
 
 YELLOW='\033[0;33m'
@@ -95,7 +94,7 @@ for ses in "${ses_nums[@]}"; do
             rm $tracks_name
             exit 1
         fi
-        tckedit $tracks_name -number 500k smallerTracts_500k_mc_aligned.tck -force
+        tckedit $tracks_name -number 500k smallerTracts_${num_tracks}To500k_mc_aligned.tck -force
     fi
 
     if [[ ! -f "sift2_${num_tracks}_mc_aligned.txt" ]]; then

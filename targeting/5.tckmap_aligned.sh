@@ -5,7 +5,9 @@ data_path=/mnt/evo/FUS-NV
 threads=12
 rerun=0
 
-sub_nums=(032)
+num_tracks=2M
+
+sub_nums=(034)
 ses_nums=(ses-00)
 
 YELLOW='\033[0;33m'
@@ -45,18 +47,18 @@ for ses in "${ses_nums[@]}"; do
     printf "\n${YELLOW}Entering ${out_path} ...$NC\n"   
     
     #--------------------------------------------------------
-    tracks_in="tracks_10M_mc_aligned.tck"
-    weights_in="sift2_10M_mc_aligned.txt"
+    tracks_in="$mrtrix3_path/tracks_${num_tracks}_mc_aligned.tck"
+    weights_in="$mrtrix3_path/sift2_${num_tracks}_mc_aligned.txt"
     
         weights_out="$out_path/ROIs_sift2_L_all.txt"
         tracks_out="$out_path/ROIs_sift2_L_all.tck"   
         include_spec="$treat_path/include_roi_L_all.nii.gz"
 
         if [[ ! -f "$tracks_out" ]] || (( rerun )); then
-            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in $tracks_out \
+            tckedit_cmd="tckedit $tracks_in $tracks_out \
                 -include $include_spec \
                 -ends_only
-                -tck_weights_in $mrtrix3_path/$weights_in \
+                -tck_weights_in $weights_in \
                 -tck_weights_out $weights_out \
                 -nthreads $threads -force"
         
@@ -72,10 +74,10 @@ for ses in "${ses_nums[@]}"; do
         include_spec="$treat_path/include_roi_R_all.nii.gz"
 
         if [[ ! -f "$tracks_out" ]] || (( rerun )); then
-            tckedit_cmd="tckedit $mrtrix3_path/$tracks_in $tracks_out \
+            tckedit_cmd="tckedit $tracks_in $tracks_out \
                 -include $include_spec \
                 -ends_only
-                -tck_weights_in $mrtrix3_path/$weights_in \
+                -tck_weights_in $weights_in \
                 -tck_weights_out $weights_out \
                 -nthreads $threads -force"
         

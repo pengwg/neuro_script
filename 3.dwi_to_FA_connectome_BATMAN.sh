@@ -31,7 +31,7 @@ cores=12
 # Absolute or relative path of the data folder to where the script located
 data_path=/mnt/evo/FUS-NV
 
-num_tracks=10M
+num_tracks=2M
 
 # Set to 0 to disable quality control popup
 QC=0
@@ -50,8 +50,7 @@ GREEN='\033[0;32m'
 NC='\033[0m'
 BOLD='\033[1m'
 
-sub_nums=(004 006 008 010 011 016 017 018 019 020 021 025 026 028 030 031)
-sub_nums=(032 033)
+sub_nums=(004 006 008 010 011 016 017 018 019 020 021 025 026 028 030 031 032 033 034)
 ses_nums=(ses-00 ses-01 ses-07 ses-30)
 
 for num in "${sub_nums[@]}"; do
